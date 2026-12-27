@@ -1,0 +1,13 @@
+#!/bin/bash
+# sfitter run CARD.yaml [--verbose], sfitter fit|plot RUN: SFitter in a copy of its own in this folder (./sfitter), since it writes its results beside its program.
+# In the card, "datacard" is a full path, or data/NAME.json for one that comes with SFitter. Results: sfitter/output/DATE_TIME_NAME/{results.pkl,log.txt,*.pdf}
+set -euo pipefail
+tools=$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/.." && pwd); here=$PWD
+[[ -d sfitter ]] || { cp -r "$tools/sfitter/sfitter" sfitter; chmod -R u+w sfitter; }
+mkdir -p sfitter/output
+with=ml
+if [[ -d $tools/ml-gpu ]] && "$tools/bin/in-env" ml-gpu python -c 'import sys, torch; sys.exit(not torch.cuda.is_available())' 2> /dev/null; then with=ml-gpu; fi
+args=(); for a in "$@"; do [[ ! -f $here/$a ]] || a=$here/$a; args+=("$a"); done
+cd sfitter
+export PYTHONPATH="$tools/sfitter/lib${PYTHONPATH:+:$PYTHONPATH}" MPLBACKEND=Agg OMP_NUM_THREADS="${CPUS:-4}"
+exec "$tools/bin/in-env" "$with" python -m sfitter "${args[@]}"

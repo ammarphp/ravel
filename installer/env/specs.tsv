@@ -1,0 +1,20 @@
+bubblewrap		bubblewrap
+build	1	python=3.12 c-compiler cxx-compiler gfortran=13.* make>=4.4 cmake>=3.27 git curl pkg-config autoconf automake libtool zlib
+main	2,31	python=3.12 pip pyhf iminuit cabinetry uproot awkward hist matplotlib mplhep sympy mpmath pandas jsonschema langgraph pydantic cryptography particle pylhe pyhepmc vector lhapdf=6.5.6 poppler graphviz python-graphviz tectonic cernopendata-client xrootd wilson emcee mapyde=0.5.0 packaging<26
+madgraph-2.9	3,20	python=3.10 gfortran=13.* cxx-compiler make six numpy scipy lhapdf=6.5.6
+madgraph-3.7	3,20	python=3.11 gfortran=13.* cxx-compiler make six numpy scipy lhapdf=6.5.6
+rivet	7,9	python=3.12 rivet=4.1.5 yoda=2.1.5 pythia8=8.312 hepmc3=3.3.1 lhapdf=6.5.6 fastjet contur=3.1.5 cxx-compiler make pip
+herwig	9	python=3.12 herwig=7.3.0 thepeg=2.3.0 lhapdf=6.5.6 readline
+detector	2,8,11,24	python=3.12 root=6.40 fastjet=3.5.2 fastjet-contrib-devel delphes=3.5.1 roounfold=3.1.0 gsl zlib cxx-compiler make cmake autoconf automake libtool pip
+smodels	10	python=3.12 smodels=3.2.1 pip
+integrals	16	python=3.12 cxx-compiler make>=4.4 pip
+diagrams	17	python=3.12 rust=1.98.1 maturin=1.15 c-compiler pip
+spectrum	19	spheno=4.0.8 softsusy=4.1.22 feynhiggs=2.19.0
+higgs-eft	22	python=3.12 higgstools smefit pip
+pythia82	23	python=3.9 pythia8=8.244
+checkmate	23	python=3.12 numpy scipy pip root=6.40 hepmc2=2.06.11 onnxruntime-cpp clang=20.* clangxx=20.* libboost-headers=1.88.* future matplotlib-base jax jaxlib=*=cpu* make autoconf automake libtool
+ml	14	python=3.12 scikit-learn pytorch=*=cpu_generic* pytorch_geometric xgboost=*=cpu* lightgbm=*=cpu* h5py onnx onnxruntime onnxscript uproot awkward vector fastjet pandas matplotlib pip
+ml-gpu	15	python=3.12 scikit-learn pytorch=*=cuda130_generic* cuda-version=13.0 pytorch_geometric=2.8.1 xgboost=*=cpu* lightgbm=*=cpu* h5py onnx onnxruntime=*=*cpu* onnxscript uproot awkward vector fastjet pandas matplotlib pip
+pythia	7	python=3.12 pythia8=8.312 hepmc3=3.3.1 hepmc2=2.06.11 lhapdf=6.5.6 fastjet numpy pip
+griddata	-	python=3.12 rucio-clients pyami-core pyami-core-cli xrootd fsspec-xrootd voms ca-policy-lcg openssl uproot numpy
+flexiblesusy	25	gsl=2.9 libboost-headers=1.88.* eigen=3.4.0

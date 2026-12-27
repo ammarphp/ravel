@@ -1,0 +1,12 @@
+#!/bin/bash
+# in-env NAME COMMAND ARGUMENTS: run a command with one installed tool's own programs first, for example: in-env ml python train.py
+# A recipe sources this file and says: use NAME
+use() {
+  local e s u=${-//[^u]/}; e=$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/../$1" && pwd) || return
+  set +u; export CONDA_PREFIX=$e PATH=$e/bin:$PATH PYTHONNOUSERSITE=1
+  [[ ! -d ${e%/*}/pdf ]] || export LHAPDF_DATA_PATH=${e%/*}/pdf
+  for s in "$e"/etc/conda/activate.d/*.sh; do [[ ! -f $s ]] || . "$s"; done
+  [[ ! -x $e/bin/gfortran ]] || export FC=$e/bin/gfortran
+  [[ -z $u ]] || set -u
+}
+[[ ${BASH_SOURCE[0]} != "$0" ]] || { use "$1"; shift; exec "$@"; }

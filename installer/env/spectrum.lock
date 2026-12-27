@@ -1,0 +1,12 @@
+# spectrum: spheno=4.0.8 softsusy=4.1.22 feynhiggs=2.19.0
+# conda create -p FOLDER --file THIS
+@EXPLICIT
+https://conda.anaconda.org/conda-forge/linux-64/_openmp_mutex-4.5-20_gnu.conda#sha256:1dd3fffd892081df9726d7eb7e0dea6198962ba775bd88842135a4ddb4deb3c9
+https://conda.anaconda.org/conda-forge/linux-64/feynhiggs-2.19.0-h4512545_0.conda#sha256:87fc2d6e8caa7dc4f7c99e2cac9aae22a0c42c20b6a0e37f38311bc0dffc9ba2
+https://conda.anaconda.org/conda-forge/linux-64/libgcc-16.2.0-ha9f2e26_8.conda#sha256:95d27d2942f5fc6e381bfd5e3113476aa67e92a79f74c482685fb423cc114618
+https://conda.anaconda.org/conda-forge/linux-64/libgfortran-16.2.0-h69a702a_8.conda#sha256:9c0ced9f3957d7ca8da2990e8245ec3ef2284f52e8ee8390736f0a5a838c4617
+https://conda.anaconda.org/conda-forge/linux-64/libgfortran5-16.2.0-h6b99dfc_8.conda#sha256:e9a8cc72a0e8db37333c02db10a883b050d92e02b008b2902c1dcca2276048c1
+https://conda.anaconda.org/conda-forge/linux-64/libgomp-16.2.0-he0feb66_8.conda#sha256:66aa3729152f1bad108959d3000dd2bdb21115cf0a126a74c8b063acc8af5edd
+https://conda.anaconda.org/conda-forge/linux-64/libstdcxx-16.2.0-h934c35e_8.conda#sha256:c5b1574a8f1a09ef5bd949726861969e096cd6196e28bb423776156c4dc2a399
+https://conda.anaconda.org/conda-forge/linux-64/softsusy-4.1.22-hc65338a_1.conda#sha256:9113e76e078ea553a2e5a00417922927e3d31a22221ab8a3c3842a5da7ce2e9d
+https://conda.anaconda.org/conda-forge/linux-64/spheno-4.0.8-none_hd840833_0.conda#sha256:901ba2ff8a435486fb073b649c985932bfb985a5bc15276fa4b08a74497b51f5

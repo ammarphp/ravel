@@ -1,0 +1,9 @@
+CMSSM         MSSM with unified soft terms (m0, m12, tan beta, sign mu, A0): the input of SPheno and SOFTSUSY works as it is
+MSSM          MSSM with free soft terms given at the scale of EXTPAR 0
+HSSUSY        Standard Model below heavy superpartners: the light Higgs mass for M_SUSY above a few TeV
+MSSMEFTHiggs  the same Higgs mass with the full MSSM above the matching: from the TeV scale to heavy superpartners
+SplitMSSM     light gauginos and higgsinos, heavy scalars. Its input top mass has to be lowered first: see the software page
+NMSSM         MSSM and a singlet, unified soft terms, Z3 symmetric
+lowNMSSM      MSSM and a singlet, free soft terms given near the TeV scale, Z3 symmetric
+THDMII        two Higgs doublets of type II, no superpartners: Lambda1 to Lambda7, M12^2, tan beta
+MRSSM2        minimal R-symmetric supersymmetric model: Dirac gauginos, extra scalars, no left-right squark mixing. Its Higgs mass holds one loop only: two loops add about 5 GeV (arXiv:1504.05386)

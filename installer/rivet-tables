@@ -1,0 +1,58 @@
+#!/usr/bin/env -S in-env rivet python
+"""rivet-tables NAME EVENTS.hepmc...: what a routine of Rivet gives on your own events. A thousand events are enough.
+
+It runs the routine with a rate of 1 pb and with one of 2 pb, and prints for every table how many bins are filled, whether the values follow the rate, and the published table.
+Only a table that follows the rate says how large a rate is allowed. The others are normalised by the routine, to their own area or to the data. Options go behind the
+name: NAME:OPTION=VALUE."""
+import glob
+import os
+import re
+import sqlite3
+import subprocess
+import sys
+import tempfile
+
+import rivet
+import yoda
+
+if len(sys.argv) < 3 or sys.argv[1] in ("-h", "--help"):
+    sys.exit(__doc__)
+name, *events = sys.argv[1:]
+bare = name.split(":")[0]
+if not (a := rivet.AnalysisLoader.getAnalysis(bare)):
+    sys.exit(f"Rivet has no routine {bare}. One of your own needs RIVET_ANALYSIS_PATH=ITS_FOLDER: in front of the command.")
+with tempfile.TemporaryDirectory() as d:
+    seen = []
+    for rate in (1, 2):
+        made = f"{d}/{rate}.yoda"
+        ran = subprocess.run(["rivet", "-a", name, "-x", str(rate), "-o", made, *events], capture_output=True, text=True)
+        said = (ran.stdout+ran.stderr).splitlines()
+        found = yoda.read(made) if not ran.returncode and os.path.exists(made) else {}
+        seen.append({k: [b.val() if hasattr(b, "val") else b.sumW() for b in o.bins()] if hasattr(o, "bins") else [o.val() if hasattr(o, "val") else o.sumW()]
+                     for k, o in found.items() if k.startswith(f"/{bare}") and hasattr(o, "bins") | hasattr(o, "sumW") | hasattr(o, "val")})
+        if not seen[-1]:
+            sys.exit("The routine gives nothing on these events. It is made for beams "+str(a.requiredBeamIDs())+" at "+str(a.requiredBeamEnergies())+" GeV.\n"+"\n".join(said[-12:]))
+file = rivet.findAnalysisRefFile(bare+".yoda.gz") or rivet.findAnalysisRefFile(bare+".yoda")
+published = yoda.read(file) if file else {}
+about = open(rivet.findAnalysisInfoFile(bare+".info")).read() if rivet.findAnalysisInfoFile(bare+".info") else ""
+options = re.search(r"^Options:[ \t]*\n((?:[ \t]*- .*\n)+)", about, re.M)
+print(f"{name}  {a.status()}  {a.summary()}"+(f"\nOptions: {'; '.join(x.strip(' -') for x in options[1].splitlines())}" if options else ""))
+print(f"{'table':<40}{'bins filled':>14}{'follows the rate':>18}   published table")
+for k, one in seen[0].items():
+    pairs = [(x, y) for x, y in zip(one, seen[1].get(k, [])) if x == x and y == y and x]
+    ratio = sorted(y/x for x, y in pairs)[len(pairs)//2] if pairs else 0
+    table = published.get(f"/REF/{bare}/{k.split('/', 2)[2]}")
+    errors = len({s for b in table.bins() for s in b.sources()}) if table is not None and hasattr(table, "bins") and hasattr(table.bins()[0], "sources") else 0
+    print(f"{k.split('/', 2)[2]:<40}{f'{len(pairs)} of {len(one)}':>14}{'-' if not pairs else 'yes' if abs(ratio-2) < 1e-3 else 'no' if abs(ratio-1) < 1e-3 else f'in part ({ratio:.2f})':>18}   "
+          + (f"yes, {errors or 'no'} kind{'s'*(errors != 1)} of error" if table is not None else "none"))
+base = os.path.join(os.environ.get("CONTUR_USER_DIR", ""), "analyses.db")
+if os.path.exists(base):
+    ask = lambda what: [x for (x,) in sqlite3.connect(base).execute(what) if bare in str(x)]
+    known = ask("select id from analysis")
+    print("Contur: "+("does not use it" if not known else "has retired it, and gives no exclusion from it" if ask("select id from superseded") else
+          "uses it, with "+("a prediction of the known processes" if ask("select ananame from theory_predictions") else "the data themselves in the place of the known processes: ask for the expected limit")))
+if theory := sorted(glob.glob(f"{os.environ.get('CONTUR_DATA_PATH', '')}/data/Theory/{bare}*")):
+    print("Predictions of the known processes, bin by bin with their errors: "+", ".join(theory[:6])+f" and {len(theory)-6} more"*(len(theory) > 6))
+if warned := sorted({re.sub(r"\s+", " ", x)[:200] for x in said if "WARN" in x and "duplicate" not in x}):
+    print("Rivet warns: "+" | ".join(warned[:5])+f" and {len(warned)-5} more"*(len(warned) > 5))
+print("Finished histograms are per unit of the axis, the counts stand under /RAW. Files of one process with other seeds: rivet-merge -e. Without -e it adds their rates, as for different processes.")

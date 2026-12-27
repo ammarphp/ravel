@@ -1,0 +1,2 @@
+{"site": "slurm",
+ "options": {"partition": "{partition}", "account": "{account}", "qos": "{qos}", "time": "{minutes}", "cpus-per-task": "{cpus}", "mem": "{mem}"}}

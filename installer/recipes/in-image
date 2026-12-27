@@ -1,0 +1,20 @@
+#!/bin/bash
+# in-image NAME COMMAND ARGUMENTS: run a command inside an unpacked container image. It sees the system of the image and your own folders at their
+# own paths. No container program is needed, so it also starts inside RAVEL's sandbox, and with --unshare-user where the worker is user 0 with few rights.
+# The status and the messages are those of the command.
+shopt -s nullglob; t=$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/../$1" && pwd) || exit; shift; see=()
+# show PATH PLACE: something of the image. A folder in which the installation or the working folder lies too, such as /opt, shows both, entry by entry.
+show() {
+  local e
+  if [[ -L $1 ]]; then see+=(--symlink "$(readlink "$1")" "$2")
+  elif [[ -d $1 && ( $t == "$2"/* || $PWD/ == "$2"/* ) ]]; then
+    see+=(--tmpfs "$2"); for e in "$1"/*; do show "$e" "$2/${e##*/}"; done
+    for e in "$2"/*; do [[ -L $e || -e $1/${e##*/} || -L $1/${e##*/} ]] || see+=(--dev-bind-try "$e" "$e"); done
+  else see+=(--ro-bind "$1" "$2"); fi
+}
+for d in "$t"/image/*; do show "$d" "/${d##*/}"; done
+for d in /*; do [[ -L $d || -e $t/image$d || -L $t/image$d ]] || see+=(--dev-bind-try "$d" "$d"); done
+mapfile -d '' vars < "$t/environment"
+for v in HOME TMPDIR TERM LANG CPUS OMP_NUM_THREADS; do [[ -z ${!v:-} ]] || vars+=("$v=${!v}"); done
+PATH+=:${t%/*}/bubblewrap/bin  # the installer's own, where the machine has none
+exec bwrap --unshare-user --die-with-parent "${see[@]}" --chdir "$PWD" /usr/bin/env -i "${vars[@]}" "$@"

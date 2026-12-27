@@ -1,0 +1,1102 @@
+{
+"2GravitonsSM": {
+"arxiv": [],
+"cats": [
+"ExtraDimModels"
+],
+"desc": "& references Gravitons minimally coupled to Standard Model (SM) is described by the theory of SM with weak gravitational perturbations of Minkowski space, in which graviton is suppressed by a factor of two over Planck scale (denoted as kappa). In this implementation, we start from the generic Lagrangian and expand the metric in linearised theory up",
+"title": "2 Gravitons minimally coupled to Standard"
+},
+"2HDM": {
+"arxiv": [],
+"cats": [
+"SimpleExtensions"
+],
+"desc": "The two-Higgs-doublet model (2HDM) has been extensively studied for more than twenty years now, even though it has often been only considered as the scalar sector of some larger model, like the MSSM or some Little Higgs models for example. The general 2HDM considered here already displays by itself an interesting phenomenology that justifies its st",
+"title": "The general Two-Higgs-Doublet"
+},
+"2IDM3N": {
+"arxiv": [
+"2208.00500"
+],
+"cats": [
+"SimpleExtensions"
+],
+"desc": "The SM is extended by two inert scalar doublets and three Majorana singlet fermions. The model addresses the neutrino oscillation data and dark matter candidate can be a scalar or a Majorana fermion. Ref: https://arxiv.org/abs/2208.00500 (to be published in JHEP). Last modified 4 years ago Last modified on Jan 23, 2023, 10:36:39 AM Attachments (1) ",
+"title": "Title: A Scotogenic"
+},
+"331": {
+"arxiv": [
+"1611.09337"
+],
+"cats": [
+"SimpleExtensions"
+],
+"desc": "The 331 model is a simple extension of the SM based on the gauge group SU(3)_C x SU(3)_L x U(1)_X. There are different versions of this model which can be characterized by a parameter called beta. Models with different beta have new particles with different electric charges. But in general, they all have the same features. i) Unlike the SM that ano",
+"title": "The 331 Model"
+},
+"368sextets": {
+"arxiv": [
+"0909.2666",
+"2110.11359"
+],
+"cats": [
+"SimpleExtensions"
+],
+"desc": "and FeynRules implementation Color-sextet fields are highly relevant to the ongoing LHC program, as they can be (at minimum) copiously pair-produced in proton-proton collisions and potentially enjoy a range of couplings to SM fields that can result in interesting collider signatures. One family of possible couplings exists between color sextets and",
+"title": "Standard Model + an array of color-sextet fields"
+},
+"4topEFT": {
+"arxiv": [],
+"cats": [
+"EffectiveModels"
+],
+"desc": "Effective 4 top operators : Implemented operators are $ \\mathcal {O}_{R} = \\!\\left ( \\bar {t}_R \\gamma ^ \\mu t_R \\right ) \\!\\left ( \\bar {t}_R \\gamma _ \\mu t_R \\right ) $ $ \\mathcal {O}_{L}^{ ( 1 ) } = \\!\\left ( \\bar {Q}_L \\gamma ^ \\mu Q_L \\right ) \\!\\left ( \\bar {Q}_L \\gamma _ \\mu Q_L \\right ) $ $ \\mathcal {O}_{L}^{ ( 8 ) } = \\!\\left ( \\bar {Q}_L ",
+"title": "Effective 4 top operators : Implemented operators are $ \\mathcal {O}_{R} = \\!\\left ( \\bar "
+},
+"ALPsEFT": {
+"arxiv": [
+"1701.05379"
+],
+"cats": [
+"EffectiveModels"
+],
+"desc": "The Standard Model (SM) is extended with the inclusion of a generic CP-odd scalar field, that is a singlet under the SM gauge symmetries. This new field is assumed to be an Axion-Like-Particle, i.e. the (pseudo) Nambu-Goldstone boson of a spontaneously broken U(1) symmetry, associated with a heavy scale f a . As such, the ALP field respects an appr",
+"title": "Effective Theories for a light Axion-Light-Particle (ALP)"
+},
+"ALRM": {
+"arxiv": [],
+"cats": [
+"SimpleExtensions"
+],
+"desc": "The Alternative Left-Right Symmetric Model (ALRM) is gauged by the Left-Right symmetry group SU(3) C ×SU(2) L ×SU(2) R ×U(1) B-L . The latter B and L being the baryon and lepton numbers. An extra discrete symmetry S is imposed to distinguish between Higgs fields and their dual fields interactions; causing the absence of the tree-level flavor-changi",
+"title": "Alternative Left-Right Symmetric"
+},
+"ALRM_general": {
+"arxiv": [
+"1911.12883"
+],
+"cats": [
+"SimpleExtensions"
+],
+"desc": "and FeynRules Implementation In the alternative left-right symmetric model, the SU(2) R partner of the right-handed up-quark u R is an exotic down-type quark d′ R (instead of the SM right-handed down-type quark d R ), and the SU(2) R partner of the right-handed charged lepton e R is an exotic neutral lepton, the scotino n R (instead of the right-ha",
+"title": "ALRM_general: A general implementation of the alternative left-right symmetric model"
+},
+"AnomalousGaugeCoupling": {
+"arxiv": [
+"1604.03555",
+"2004.05174",
+"hep-ph/0009262",
+"hep-ph/0310141",
+"hep-ph/0606118",
+"hep-ph/9805229"
+],
+"cats": [
+"EffectiveModels"
+],
+"desc": "We concentrate on anomalous quartic interaction among the electroweak gauge bosons that do not have a triple vertex associated to it. We describe these interactions using dimension eight effective operators assuming that the recently observed Higgs boson belongs to a SU(2) L doublet; see the file quartic.pdf for further details. This model is an ex",
+"title": "Anomalous quartic electroweak gauge-boson interactions"
+},
+"B-L-SM": {
+"arxiv": [
+"0812.4313",
+"1002.1939",
+"1002.3586",
+"1004.3039",
+"1011.2612",
+"1106.4762",
+"1804.04075",
+"1811.11452"
+],
+"cats": [
+"SimpleExtensions"
+],
+"desc": "The model describe a U(1) extension of the SM, related to the B-L (baryon minus lepton) charge. 3 RH neutrinos are required to cancel the anomalies, thus providing neutrino masses via the type-I see-saw. A Z' boson is also present, together with a further scalar for the spontaneous symmetry breaking of the further U(1) factor, at TeV scale. Minimal",
+"title": "The B-L model as a U(1) extension of the SM with 3 RH neutrinos and a singlet scalar. This"
+},
+"BSMCharacterisation": {
+"arxiv": [
+"1508.05895"
+],
+"cats": [
+"EffectiveModels"
+],
+"desc": "The BSM Characterisation (BSMC) model is an extension of the Higgs Characterisation (HC) model and is based on the Standard Model (SM) effective-field-theory (EFT) Lagrangian in the mass-eigen basis. We adopt the notation of the Lagrangian in the Higgs basis proposal for LHC HXSWG and additionally consider all couplings external parameters that can",
+"title": "The BSM Characterisation model"
+},
+"CHEIDI": {
+"arxiv": [
+"1010.3251",
+"hep-ph/9704448"
+],
+"cats": [
+"ExtraDimModels"
+],
+"desc": "Compact HEIDI Implementation Author Christian Speckner Freiburg University Christian.Speckner _AT_ physik.uni-freiburg.de This implementation is a descendant of SM + Scalars . References \"Exploring the golden channel for HEIDI models using an interface between WHIZARD and FeynRules\", N. D. Christensen, C. Duhr, B. Fuks, J. Reuter, C. Speckner, arXi",
+"title": "Compact HEIDI Implementation"
+},
+"CalcHepInterface": {
+"arxiv": [
+"0906.2474",
+"hep-ph/0502067"
+],
+"cats": [
+"StandardModel"
+],
+"desc": "The CalcHep/CompHEP interface CalcHep and CompHEP are packages for calculation of Feynman diagrams, integration over multi-particle phase space and generating events. Authors Neil Christensen Claude Duhr Generating a CalcHep/CompHEP model file with FeynRules Instructions for implementing a CalcHep / CompHEP model in FeynRules can be found in the ma",
+"title": "The CalcHep/CompHEP interface CalcHep and CompHEP are packages for calculation of Feynman "
+},
+"ChernSimonsPortal": {
+"arxiv": [
+"0901.0639",
+"1504.04855",
+"1903.11918"
+],
+"cats": [
+"SimpleExtensions"
+],
+"desc": "The Chern-Simons portal extends the Standard Model by adding a new vector particle with zero electric charge, the X boson, interacting with the Standard Model electroweak gauge bosons, W, Z, and photon, via pseudo Chern-Simons current [1 ] [2 ]. Brief description of the model is given in the file . Implementation and usage description The model has",
+"title": "Author Maksym Ovchynnikov (maksym.ovchynnikovATcern.ch)."
+},
+"DMsimp": {
+"arxiv": [
+"1106.6199",
+"1508.00564",
+"1508.05327",
+"1509.05785",
+"1605.09359",
+"1701.07008",
+"1703.05703",
+"1703.08087",
+"1811.08002"
+],
+"cats": [
+"SimpleExtensions"
+],
+"desc": "This is simplified dark matter models for NLO. The mixed spin-0 mediator model is a LO model for MadDM with the inclusion of effective ggY and aaY couplings. Our lagrangian consists of different types of DM: Xr (real scalar DM) Xc (complex scalar DM) Xd (Dirac spinor DM) Xm (Majorana spinor DM) [to be done.] Xv (vector DM) ... and different types o",
+"title": "DMsimp: Simplified dark matter models"
+},
+"DY-SM": {
+"arxiv": [
+"1107.5830"
+],
+"cats": [
+"SimpleExtensions"
+],
+"desc": "SM + new DY resonances We consider new spin-0, 1, and 2 resonances that can contribute to the s-channel Drell-Yan processes p,p->l+,l-,X and p,p->l,v,X where l is a charged lepton, v is a neutrino or antineutrino and X is the inclusive hadronic remnants. We implement the most general Lagrangian between these new bosons and the SM fermions and gluon",
+"title": "SM + new DY resonances We consider new spin-0, 1, and 2 resonances that can contribute to "
+},
+"EFTmassbasis": {
+"arxiv": [],
+"cats": [
+"EffectiveModels"
+],
+"desc": "See BSMCharacterisation . Last modified 11 years ago Last modified on Oct 14, 2015, 5:32:04 PM Note: See TracWiki for help on using the wiki. jQuery(\"body\").addClass(\"trac-has-js\"); <div",
+"title": "See BSMCharacterisation . Last modified 11 years ago Last modified on Oct 14, 2015, 5:32:0"
+},
+"EWdim6": {
+"arxiv": [
+"1205.4231"
+],
+"cats": [
+"EffectiveModels"
+],
+"desc": "This FeynRules model is the implementation of the weak boson effective field theory described in arXiv:1205.4231 [hep-ph]. Namely, the model contains all the five dimension-six operators that modify the triple gauge boson vertices. Their coefficients can be set in the param_card.dat. The parameters in the param_card are the full coefficients, i.e. ",
+"title": "Effective field theory for weak boson pair production"
+},
+"EffLRSM": {
+"arxiv": [
+"0901.3589",
+"1607.03504",
+"1610.08985"
+],
+"cats": [
+"SimpleExtensions"
+],
+"desc": "This effective model extends the Standard Model (SM) field content by introducing heavy Left-Right symmetric gauge bosons W R +/- , Z R with masses M WR and M ZR , as well as three heavy Majorana neutrinos N i with mass m Ni . The Lagrangian is given by, \\begin { equation } \\mathcal { L } = \\mathcal { L }_{ \\rm SM } + \\mathcal { L }_{ \\rm LRSM~Kin.",
+"title": "Effective Left-Right Symmetric Model at NLO in QCD"
+},
+"EffectiveModels": {
+"arxiv": [],
+"cats": [
+"EffectiveModels"
+],
+"desc": "Contact Status Axion-Like Particles Effective Theories for a light Axion-Like Particle I. Brivio Available Anomalous Gauge Boson Couplings Model including anomalous couplings among gauge bosons O.J.P. Eboli, M.C. Gonzalez-Garcia Available BSM Characterisation The SM EFT Lagrangian in the mass basis B. Fuks, K. Mawatari Available Complete top-quark ",
+"title": "Strongly-coupled models and effective field theories"
+},
+"ExtraDimModels": {
+"arxiv": [],
+"cats": [
+"ExtraDimModels"
+],
+"desc": "Contact Status 2GravitonsSM A model of gravitons minimally coupled to SM Tran Quang Loc Available Flavor-violating KK gluon A Kaluza-Klein Gluon Model with FCNC Decay to a Single Top Quark E. Drueke, R. Schwienhorst, N. Vignaroli, J. Nutter, D. Walker, J.-H. Yu, R. S. Chivukula, E. Simmons Available Heavy Scalar Effective Model A model with one hea",
+"title": "Extra-dimensional Models"
+},
+"FCHiggs": {
+"arxiv": [],
+"cats": [
+"EffectiveModels"
+],
+"desc": "Top Quark Decay to a Higgs and a Light Quark Operator Motivation Neutral Flavor Changing couplings are absent in the Standard Model at tree level. Moreover, at next-to-leading order they are supressed by the GIM mechanism. Therefore a detection of such processes would be a strong hint at new physics. Here we focus Neutral Flavor Change mediated by ",
+"title": "Top Quark Decay to a Higgs and a Light Quark Operator Motivation Neutral Flavor Changing c"
+},
+"FCNC4F": {
+"arxiv": [],
+"cats": [
+"EffectiveModels"
+],
+"desc": "This is a Contact Interaction model with b-s-l-l FCNC terms. The lagrangian of the model is described by: \\begin { eqnarray } \\mathcal { L }_{ eff } = \\frac { C _{ ij }^{ U \\mu }}{ v ^ 2 } ( \\bar { u }_{ L }^{ i } \\gamma_ { \\mu } u _{ L }^{ j } ) ( \\bar { \\mu }_{ L } \\gamma ^{ \\mu } \\mu_ { L } ) + \\frac { C _{ ij }^{ D \\mu }}{ v ^ 2 } ( \\bar { d }_",
+"title": "4-fermion EFT with FCNC implementation"
+},
+"FICPLHC": {
+"arxiv": [
+"1803.10379",
+"1811.05478"
+],
+"cats": [
+"SimpleExtensions"
+],
+"desc": "In this set of three models, the Standard Model of particle physics (SM) is augmented by a gauge singlet scalar particle s , which plays the role of a dark matter candidate, along with an SU(2) L -singlet vector-like fermion F . These particles are taken to be odd under a discrete Z 2 symmetry, whereas the SM is taken to be even. The dark matter pa",
+"title": "LHC-friendly minimal freeze-in models with a charged parent"
+},
+"FeynArtsInterface": {
+"arxiv": [],
+"cats": [
+"StandardModel"
+],
+"desc": "The FeynArts interface (C. Duhr) FeynArts is a Mathematica package for the generation and visualization of Feynman diagrams and amplitudes. The source code can be downloaded from www.feynarts.de . Generating a new FeynArts model with FeynRules The FeynRules interface to FeynArts enables the user to write out a FeynArts model file for is new physics",
+"title": "The FeynArts interface (C. Duhr) FeynArts is a Mathematica package for the generation and "
+},
+"FourFermionFCNCtqll": {
+"arxiv": [
+"2101.05286"
+],
+"cats": [
+"SimpleExtensions"
+],
+"desc": "This is a Contact Interaction model with t-u-l-l and t-c-l-l terms, for scalar, vector and tensor couplings. The effective Lagrangian of the model is described by: \\begin { align* } { \\cal L }_{ tu \\ell \\ell } = { 1 \\over\\Lambda ^ 2 } \\sum_ { i,j=L,R } \\biggl [ V_{ij}^\\ell \\left({\\bar \\ell} \\gamma_\\mu P_i \\ell \\right) \\left( \\bar t \\gamma^\\mu P_j u",
+"title": "4-fermion EFT tqll (q=u,c)"
+},
+"FourFermionbbll": {
+"arxiv": [
+"1912.00425"
+],
+"cats": [
+"SimpleExtensions"
+],
+"desc": "This is a Contact Interaction model with b-b-l-l terms, including interference with the SM, for all of the possible chirality combinations. The effective Lagrangian of the model is described by: \\begin { align* } \\mathcal { L }_{ eff } = \\frac { g ^ 2 }{ \\Lambda ^ 2 } \\sum_ { i,j=L,R } \\eta_ { ij } ( \\bar { b }_{ i } \\gamma_ { \\mu } b _{ i } ) ( \\b",
+"title": "4-fermion EFT bbll including interference with the SM"
+},
+"FourFermionttll": {
+"arxiv": [
+"2111.13711"
+],
+"cats": [
+"SimpleExtensions"
+],
+"desc": "This is a Contact Interaction model with t-t-l-l terms, for scalar, vector and tensor couplings. The effective Lagrangian of the model is described by: \\begin { align* } { \\cal L }_{ tt \\ell \\ell } = { 1 \\over\\Lambda ^ 2 } \\sum_ { i,j=L,R } \\biggl [ V_{ij}^\\ell \\left({\\bar \\ell} \\gamma_\\mu P_i \\ell \\right) \\left( \\bar t \\gamma^\\mu P_j t \\right) + S",
+"title": "4-fermion EFT ttll (l=e,mu)"
+},
+"FourthGeneration": {
+"arxiv": [],
+"cats": [
+"SimpleExtensions"
+],
+"desc": "This model is an extension of the SM, where a new fourth generation of fermions, a t' and a b' with SM couplings, is added. The CKM matrix is a generic 3x3 matrix. The particle content and the vertices of the model are summarized in the following pdf file . Model files 4Gen.fr : This is the main file. 4Gen.nb : This is an example Mathematica notebo",
+"title": "4th Generation"
+},
+"GeneralFCNTop": {
+"arxiv": [
+"0811.3842",
+"0904.2387"
+],
+"cats": [
+"EffectiveModels"
+],
+"desc": "This model is an extension of the Standard Model (SM) that describes in a general way the flavour changing neutral interactions of the top quark with other particles of the SM. The implementation in FeynRules was done in the context of an effective field theory using dimension-six gauge invariant operators. This provides a direct connection between",
+"title": "Authors Artur Amorim University of Porto & Laboratório de Instrumentação e Física Experime"
+},
+"GeneralU1": {
+"arxiv": [
+"1710.03377",
+"1811.04291",
+"1908.09838",
+"2104.10902"
+],
+"cats": [
+"SimpleExtensions"
+],
+"desc": "This is the FeynRules model file for the generic $U(1)_X$ model. Contains three massive Majorana neutrinos and a scalar. All the SM particles and new scalar are charged under the new gauge $U(1)_X$. After solving the anomaly cancelation equations we can write the $U(1)_X$ charges of the chaged fermions in the model as a linear combination of the $U",
+"title": "This is the FeynRules model file for the generic $U(1)_X$ model. Contains three massive Ma"
+},
+"GeorgiMachacekModel": {
+"arxiv": [
+"1404.2640"
+],
+"cats": [
+"SimpleExtensions"
+],
+"desc": "and Implementation The Georgi-Machacek (GM) model was proposed in 1985 [1] as a plausible scenario for EWSB with interesting collider signatures. In this model, the scalar sector of the Standard Model (SM) is extended by the addition of one complex and one real SU(2) triplet. The hypercharge assignments of the triplets allows for a custodial SU(2) ",
+"title": "Authors Andrea Peterson (contact for inquiries) apeterso -at- physics.carleton.ca, Carleto"
+},
+"HAHM": {
+"arxiv": [
+"0801.3456",
+"0803.1243",
+"1312.4992",
+"1412.0018",
+"hep-ph/0005139"
+],
+"cats": [
+"SimpleExtensions"
+],
+"desc": "SM + Dark Vector + Dark Higgs Madgraph5 Model Author: David Curtin, based on earlier version of the Hidden Abelian Higgs Model by Claude Duhr (see below). NOTE: FOR COMPILATION WITH FEYNRULES 2.3.31, USE v5 (see below) A very simple extension of the standard model involves adding a \"dark\" U(1) gauge group that is broken by a dark higgs vev. The \"da",
+"title": "SM + Dark Vector + Dark Higgs Madgraph5"
+},
+"HECO": {
+"arxiv": [
+"2310.17452",
+"2412.19001"
+],
+"cats": [
+"SimpleExtensions"
+],
+"desc": "of the UFO models for HECO pair production High-Electric-Charge Objects (HECOs) can be pair-produced via Drell-Yan and photon-fusion processes. Due to the large coupling, the perturbation theory breaks down. Nevertheless, one can resum the QED corrections at a UV fixed point for high electric charge and mass values. The UFO models provided here des",
+"title": "Description of the UFO models for HECO pair production High-Electric-Charge Objects (HECOs"
+},
+"HEL": {
+"arxiv": [
+"1303.3876",
+"1310.5150"
+],
+"cats": [
+"EffectiveModels"
+],
+"desc": "& references The model we have implemented is based on the description given here and on the parametrization adopted here . The Lagrangian consists of an extension of the SM Lagrangian with terms of dimension up to six comprising the set of CP-conserving operators describing the strongly interacting Higgs Lagrangian declared as LSILH in the model f",
+"title": "Higgs effective Lagrangian"
+},
+"HNLs": {
+"arxiv": [
+"2007.03701"
+],
+"cats": [
+"SimpleExtensions"
+],
+"desc": "can be found in Eur.Phys.J.C 81 (2021) 1, 78 ( 2007.03701v4 ). Please cite accordingly when making use of these model files. Model Description We extend the SM neutrino sector by including a fourth, heavy neutrino (or Heavy Neutral Lepton, HNL) and its interactions with SM particles. Two versions of the model are available, accounting for Dirac and",
+"title": "Heavy Neutral Leptons and interactions with mesons"
+},
+"HeavyN": {
+"arxiv": [
+"0901.3589",
+"1411.7305",
+"1602.06957",
+"1606.00947",
+"1802.02965",
+"1805.09335",
+"1806.10905",
+"1812.08750",
+"2008.01092",
+"2105.11462"
+],
+"cats": [
+"SimpleExtensions"
+],
+"desc": "Majorana N This effective/simplified model extends the Standard Model (SM) field content by introducing three right-handed (RH) neutrinos, which are singlets under the SM gauge symmetry (no color, weak isospin, or weak hypercharge charges). Each RH neutrino possesses one RH Majorana mass. After electroweak symmetry breaking, the Lagrangian with thr",
+"title": "HeavyN: The Standard Model + Heavy Neutrinos at NLO in QCD"
+},
+"HeavyScalarED": {
+"arxiv": [
+"1404.6367",
+"1506.08007",
+"1905.05421"
+],
+"cats": [
+"ExtraDimModels",
+"SimpleExtensions"
+],
+"desc": "In addition to the SM particle contents, we add one heavy scalar which might come from the second doublet etc. We focus on the effective couplings to the vector bosons, which are related to EWSB, and add following operators with both dim-6 and dim-4: \\begin { align* } \\mathcal { L }_ 6 = & g _{ 6,H }^{ WW } ( \\partial_\\nu H)W ^{ \\dagger }_{ \\mu } W",
+"title": "Heavy Scalar Effective Model"
+},
+"HiggsCharacterisation": {
+"arxiv": [
+"1306.6464",
+"1307.5607",
+"1311.1829",
+"1407.5089",
+"1504.00611",
+"1505.07081",
+"1607.05862"
+],
+"cats": [
+"EffectiveModels",
+"NLOModels"
+],
+"desc": "This is a model file for the characterisation of the boson recently discovered at the LHC. Our effective lagrangian consists of the SM (except for the Higgs itself), expressed through the physical degrees of freedom present below the EWSB scale, plus a new bosonic state X(J P ) with spin/parity assignments J P = 0 + , 0 - , 1 + , 1 - , or 2 + . The",
+"title": "The Higgs Characterisation model"
+},
+"HiggsEffectiveTheory": {
+"arxiv": [],
+"cats": [
+"EffectiveModels"
+],
+"desc": "This model describes the effective coupling of the Higgs boson to gluons and photons. The effective theory is obtained by integrating out the top-quark loop through which the higgs couples to gluons and photons. The corresponding effective theory for a pseudo-scalar is also included. The values of the effective couplings correspond to those given i",
+"title": "The Higgs effective theory"
+},
+"HiggsTopCurrents": {
+"arxiv": [
+"1511.03674"
+],
+"cats": [
+"EffectiveModels"
+],
+"desc": "In the HiggsTopCurrents model, the Standard Model is extended to include three dimension-6 operators constructed multiplying the Higgs current times a current formed with the third generation quark doublet qL = (tL, bL) or the right-handed top tR (weak eigenstates). The Lagrangian is which defines the new parameters {cL1, cL3, cR, cutoff}. If the p",
+"title": "Description In the HiggsTopCurrents model, the Standard"
+},
+"Hillmodel": {
+"arxiv": [
+"hep-ph/0603082"
+],
+"cats": [
+"SimpleExtensions"
+],
+"desc": "The Hill model consists in the standard model to which a new scalar sector is added, the so-called Hill-field. The Hill-field couples only to the SM Higgs boson, in such a way that that non diagonal mass terms are generated. After diagonalisation of the mass matrix, the SM Higgs field and the Hill field mix into two new scalar fields h1 and h2. Ref",
+"title": "The Hill"
+},
+"InertDoublet": {
+"arxiv": [
+"1303.3010",
+"1503.07367"
+],
+"cats": [
+"SimpleExtensions"
+],
+"desc": "This is the FeynRules model file for the Inert Doublet Model, , i.e. the Standard Model augmented by an additional complex scalar SU(2) doublet and an unbroken Z 2 symmetry under which all SM particles are even while the extra doublet is odd. Files InertDoublet .tar.gz : the FeynRules model files and the output for CalcHEP, UFO and FeynArts . IDMlo",
+"title": "The Inert Doublet Model"
+},
+"LED": {
+"arxiv": [
+"0805.2554",
+"hep-ph/9811291"
+],
+"cats": [
+"ExtraDimModels"
+],
+"desc": "& references One popular aproach to solve the Hierarchy Problem of the Standard Model is to extend space-time to higher dimensions. In this framework, the usual four-dimensional space-time is contained in a four-dimensional brane embedded in a large structure with N additional dimensions, the bulk. Here, we shall focus on the Large Extra Dimensiona",
+"title": "Large Extra Dimensions"
+},
+"LQDM": {
+"arxiv": [
+"2002.12220",
+"2111.08027"
+],
+"cats": [
+"SimpleExtensions"
+],
+"desc": "LQDM: A FeynRules implementation of the minimal model with scalar leptoquarks and dark matter Contact information Author: Benjamin Fuks LPTHE, Sorbonne Université fuks@… The implementation of this model is based on a work in collaboration with Genevieve Bélanger, Aoife Bharucha, Andreas Goudelis, Jan Heisig, Adil Jueid, Andre Lessa, Kirtimaan A. Mo",
+"title": "LQDM: A FeynRules implementation of the minimal model with scalar leptoquarks and dark mat"
+},
+"LeptoQuark": {
+"arxiv": [
+"1808.00942",
+"1901.10480",
+"2103.16558"
+],
+"cats": [
+"SimpleExtensions"
+],
+"desc": "This model is an extension of the SM featuring a vector leptoquark ( U 1 ~( 3 , 1 ) 2/3 ), a colored vector ( G'~( 8 , 1 ) 0 ), and a SM singlet ( Z'~( 1 , 1 ) 0 ) as new heavy mediators. An extension of the model including vector-like fermions coupling to the new heavy gauge bosons is included. The implementation of the heavy vector bosons is base",
+"title": "Vector-leptoquark model"
+},
+"MDMmodel": {
+"arxiv": [
+"1209.4544",
+"1311.6661",
+"1405.4489"
+],
+"cats": [
+"SimpleExtensions"
+],
+"desc": "This model is an extension of the SM by introducing a linearized singlet dilaton field S and a vector-like top partner T with the same quantum number as the right-handed top quark. The low energy effective Lagrangian of the MDM is given by [1] [2] [3] : where L SM is the part of the SM Lagrangian without the Higgs potential, M presents the scale of",
+"title": "Minimal Dilaton"
+},
+"MLFVtIIIseesaw": {
+"arxiv": [
+"1108.0661",
+"1708.08456"
+],
+"cats": [
+"SimpleExtensions"
+],
+"desc": "We consider a Minimal Lepton Flavor Violation (MLFV) Type III see-saw model whose particle content is that of the standard model extended with two Well fermion triplets. We neglected lepton number violation interactions, as well as mass splittings in the heavy states the are suppressed in MLFV models. In this scenario the flavor structure of the co",
+"title": "Minimal Lepton Flavor Violation Type III See-Saw"
+},
+"MSSM": {
+"arxiv": [
+"1102.4191",
+"hep-ph/9709356"
+],
+"cats": [
+"SusyModels"
+],
+"desc": "& references One popular Beyond the Standard Model theory is the Minimal Supersymmetric Standard Model (MSSM). Its main features are to link bosons with fermions and unify internal and external symmetries. Moreover, it allows for a stabilization of the gap between the Planck and the electroweak scale and for gauge coupling unification at high energ",
+"title": "The Minimal Supersymmetric Standard"
+},
+"MSSMD": {
+"arxiv": [
+"1812.00380"
+],
+"cats": [
+"SusyModels"
+],
+"desc": "The model is based on MSSM from the model database, but adding a dark sector, U(1)D . The dark sector is broken, giving rise to light dark photon, ad , that weakly couples to the SM particles via a small kinetic mixing with photons. The lightest neutralino in MSSM, n1 , is no longer stable and can decay via processes such as n1 → nd + ad , where nd",
+"title": "MSSMD Model"
+},
+"MUED": {
+"arxiv": [],
+"cats": [
+"ExtraDimModels"
+],
+"desc": "& references One popular approach to solve the Hierarchy Problem of the Standard Model is to extend space-time to higher dimensions. In this framework, the usual four-dimensional space-time is contained in a four-dimensional brane embedded in a large structure with N additional dimensions, the bulk. Here, we shall focus on the Universal Extra Dimen",
+"title": "Minimal Universal Extra Dimensions (MUED)"
+},
+"MadGraphInterface": {
+"arxiv": [],
+"cats": [
+"StandardModel"
+],
+"desc": "The MadGraph interface (C. Duhr, M. Herquet) MadGraph /MadEvent is a software that allows you to generate amplitudes and events for any process (with up to 9 external particles) in any model. The source code can be downloaded from madgraph.phys.ucl.ac.be . Generating a new MadGraph model with FeynRules The FeynRules interface to MadGraph enables th",
+"title": "The MadGraph interface (C. Duhr, M. Herquet) MadGraph /MadEvent is a software that allows "
+},
+"MinimalLeptonPortalDM": {
+"arxiv": [
+"2006.01348",
+"2301.12524"
+],
+"cats": [
+"SimpleExtensions"
+],
+"desc": "MinimalLeptonPortalDM: A FeynRules implementation of the minimal lepton portal dark-matter model Contact information Author: Adil Jueid Center for Theoretical Physics of the Universe, Institute for Basic Science adiljueid@… The implementation of this model is based on a work in collaboration with Salah Nasri, and Rachik Soualah. Please cite https:/",
+"title": "MinimalLeptonPortalDM: A FeynRules implementation of the minimal lepton portal dark-matter"
+},
+"MiscellaneousModels": {
+"arxiv": [],
+"cats": [
+"MiscellaneousModels"
+],
+"desc": "Contact Status Mimimal Higgsless Model (3-Site Model) A higgsless model, including new heavy fermion and a Z' and a W' boson. N. Christensen Available Last modified 12 years ago Last modified on Oct 10, 2014, 9:47:52 PM Note: See TracWiki for help on using the wiki. jQuery(\"body\").addClass(\"trac-has-js\"); <div",
+"title": "Miscellaneous Models"
+},
+"MonopoleDY": {
+"arxiv": [
+"1808.08942"
+],
+"cats": [
+"SimpleExtensions"
+],
+"desc": "of the UFO models to generate Dirac magnetic monopoles Dirac magnetic monopoles can be generated by Drell-Yan process or photon fusion process. The UFO models shown here describe both the processes and generate the corresponding LHE files. These models were tested for three spin cases (0, 1/2 and 1) and two processes (photon fusion and Drell-Yan). ",
+"title": "Description of the UFO models to generate Dirac magnetic monopoles Dirac magnetic monopole"
+},
+"Monotops": {
+"arxiv": [
+"1106.6199"
+],
+"cats": [
+"SimpleExtensions"
+],
+"desc": "This model is an extension of the SM, including additional interactions with additional fields so that monotop signatures at colliders are made possible. It follows the model constructed in the paper arXiv:1106.6199 : J. Andrea, B. Fuks and F. Maltoni, Monotops at the LHC. Model files monotops.fr : the main model file. This model requires the Stand",
+"title": "Monotop effective theory"
+},
+"NJLComposite": {
+"arxiv": [
+"2023.11616",
+"2311.18472"
+],
+"cats": [
+"EffectiveModels"
+],
+"desc": "The model utilizes four-fermion interactions in its Lagrangian to characterize interactions among Standard Model (SM) elementary fermions at the ultraviolet (UV) cutoff. These interactions, following the Nambu–Jona-Lasinio (NJL) or Einstein-Cartan type, effectively represent more fundamental interactions in the UV completion. The incorporation of e",
+"title": "Authors Sehar Ajmal (sehar.ajmal@…) Department of Physics and Geology, University of Perug"
+},
+"NLOModels": {
+"arxiv": [
+"1311.1829",
+"1406.3030",
+"1407.5089",
+"1412.5589",
+"1412.5594",
+"1504.00611",
+"1508.00564",
+"1508.05327",
+"1509.05785",
+"1510.00391",
+"1512.01243",
+"1602.06957",
+"1605.09359",
+"1610.04622",
+"1610.08985",
+"1612.03475",
+"1701.05263",
+"1707.06760",
+"1710.10764",
+"1806.04696",
+"1907.04898",
+"1909.06808",
+"1912.08975",
+"1912.13001",
+"2001.05024",
+"2012.09882",
+"2203.07270",
+"2206.14833",
+"2301.03640",
+"2401.17365"
+],
+"cats": [
+"NLOModels"
+],
+"desc": "of the relevant signature, we provide the FeynRules model files as well as the UFO library to be used with MadGraph5_aMC@NLO, we indicate reference paper with the documentation on the model, together with the name of the contact person, validation figures generated in the framework of each model are provided, so that any user could try to reproduce",
+"title": "FeynRules models to be used for NLO calculations with aMC@NLO"
+},
+"NLSM": {
+"arxiv": [],
+"cats": [
+"EffectiveModels"
+],
+"desc": "and references Most of the processes involving the pseudoscalar mesons happen at scales at which pertubative QCD cannot be trusted anymore. Despite our resulting incapacity to compute their properties directly from the fundamental Lagrangian, the shape of the effective Lagrangian can be inferred using the global approximate chiral symmetry of QCD. ",
+"title": "Chiral perturbation theory"
+},
+"NMSSM": {
+"arxiv": [],
+"cats": [
+"SusyModels"
+],
+"desc": "& references Our NMSSM implementation in FeynRules is general in the sense that it is keeping all the flavour-violating and helicity-mixing terms in the Lagrangian and also all the possible additional CP-violating phases. In order to deal in a transparent way with the more than 100 parameters, our implementation follows the commonly used universal ",
+"title": "The Next-To-Minimal Supersymmetric Standard"
+},
+"NTGC": {
+"arxiv": [],
+"cats": [
+"EffectiveModels"
+],
+"desc": "& reference The NTGC model contains the CP-even and the three CP-odd independent dimension-eight operators affecting nTGC and assuming that the gauge boson are coupled to massless fermions or are on-shell. The dimension-eight operator have been truncated to contain only 3-points vertices to fasten the extraction of the UFO and limit it size. Degran",
+"title": "nTGC effective theory"
+},
+"Octet_tcgg": {
+"arxiv": [
+"1409.7607",
+"1412.3094"
+],
+"cats": [
+"SimpleExtensions"
+],
+"desc": "The color octet (GH) is a neutral heavy hadronic resonance. The Feynman diagram for the production of GH and its decay to a single top quark and a charm quark is shown below. The single production of GH can be described by the effective coupling $ - \\frac { 1 }{ 4 } C_{ggG} d_{abc} G^a_{ \\mu\\nu } G^{ \\mu\\nu b} G^c_H $ with $ C_{ggG} = \\sqrt { \\frac",
+"title": "A Coloron Model with a Decay to a Single Top Quark"
+},
+"RMSSM": {
+"arxiv": [
+"0712.2039",
+"1202.4769"
+],
+"cats": [
+"SusyModels"
+],
+"desc": "& references Our MRSSM implementation in FeynRules is general in the sense that it is keeping all the flavour-violating and helicity-mixing terms in the Lagrangian and also all the possible additional CP-violating phases. In order to deal in a transparent way with the more than 100 parameters, our implementation follows a set of conventions derived",
+"title": "The R-Symmetric Minimal Supersymmetric Standard"
+},
+"RPVMSSM": {
+"arxiv": [
+"1202.4769"
+],
+"cats": [
+"SusyModels"
+],
+"desc": "& references Our implementation keeps all the flavour-violating and helicity-mixing terms in the Lagrangian and also all the possible additional CP-violating phases. In order to deal in a transparent way with the more than 100 parameters, it follows the commonly used universal set of conventions provided by the Supersymmetry Les Houches Accord. The",
+"title": "The Minimal Supersymmetric Standard"
+},
+"RSmodel": {
+"arxiv": [
+"0805.2554",
+"hep-ph/9811291"
+],
+"cats": [
+"ExtraDimModels"
+],
+"desc": "& references One popular approach to solve the Hierarchy Problem of the Standard Model is to extend space-time to higher dimensions. In this framework, the usual four-dimensional space-time is contained in a four-dimensional brane embedded in a large structure with N additional dimensions, the bulk. Here, we shall focus on the Randall-Sundrum theor",
+"title": "Randall-Sundrum model"
+},
+"SILH": {
+"arxiv": [],
+"cats": [
+"EffectiveModels"
+],
+"desc": "& reference The Strongly-Ineracting Light Higgs (SILH) model is an effective theory of a possible strong sector responsible for the electroweak symmetry breaking (EWSB). The SILH requirements are that the new strong sector should have a symmetry spontaneously broken at low energy and that the Higgs should be a exact Goldstone boson when the SM inte",
+"title": "Strongly Interacting Light Higgs"
+},
+"SLQrules": {
+"arxiv": [
+"2105.04844"
+],
+"cats": [
+"SimpleExtensions"
+],
+"desc": "This project contains the complete set of Feynman rules for all five scalar leptoquarks , implemented in FeynRules . We include the LQ-LQ-Higgs(-Higgs) interactions and the resulting LQ mass eigenstates , the couplings to the SM gauge bosons and fermions as well as the LQ-LQ-LQ(-Higgs) and LQ-LQ-LQ-LQ interactions. The Mathematica notebook to deter",
+"title": "SLQrules"
+},
+"SMEFT": {
+"arxiv": [
+"1008.4884",
+"1709.06492",
+"1712.05298",
+"1802.07237",
+"2012.11343",
+"hep-ph/0207036"
+],
+"cats": [
+"EffectiveModels"
+],
+"desc": "The Standard Model Effective Field Theory (SMEFT) is constructed out of a series of SU(3) C × SU(2) L × U(1) Y invariant higher dimensional operators L (6) , L (7) , ... built out of the SM fields. The SMEFTsim package provides a complete implementation of the lepton and baryon number conserving dimension-6 Lagrangian adopting the Warsaw basis arXi",
+"title": "Standard Model Effective Field Theory  -- The SMEFTsim package"
+},
+"SMEFT_BGFM": {
+"arxiv": [
+"1803.08001",
+"2005.00059",
+"2010.08451",
+"2010.15852"
+],
+"cats": [
+"EffectiveModels"
+],
+"desc": "Following arXiv:1803.08001 we implement the Standard Model Effective Field Theory (SMEFT) dimension six operators gauge fixed using the background field method (see e.g. Abbott, Introduction to the Background Field Method ). The implementation of the model is elaborated in arXiv:2010.15852 , and is verified in both this paper and arXiv:2010.08451 w",
+"title": "The SMEFT gauge fixed using the background field method."
+},
+"SMWeinberg": {
+"arxiv": [
+"2011.02547",
+"2012.09882"
+],
+"cats": [
+"NLOModels",
+"SimpleExtensions"
+],
+"desc": "Synopsis The SMWeinberg UFO libraries allows one to simulate the Weinberg operator in high-energy scattering and resonant decay processes up to next-to-leading order in QCD when used in conjunction with event generators, like MadGraph5_aMC@NLO . Full Description This model file works in the context of the Standard Model (SM) Effective Field Theory ",
+"title": "SMWeinberg: The Standard Model + The Weinberg Operator at NLO in QCD"
+},
+"ScotoSinglet": {
+"arxiv": [
+"2010.05937"
+],
+"cats": [
+"SimpleExtensions"
+],
+"desc": "ScotoSinglet Model (ScSM) The ScotoSinglet Model: A Scalar Singlet Extension of the Scotogenic Model Reference: A. Beniwal, J. H-Garcia, N. Leerdam, M. White and A. G. Williams, The ScotoSinglet Model: A Scalar Singlet Extension of the Scotogenic Model , prepared for JHEP, arXiv:2010.05937 . Model files Authors: A. Beniwal (CP3, UCLouvain) and N. L",
+"title": "ScotoSinglet"
+},
+"Sextets": {
+"arxiv": [
+"0909.2666"
+],
+"cats": [
+"SimpleExtensions"
+],
+"desc": "This model is an extension of the SM, including a scalar diquark with quantum numbers SU(3) | SU(2) | U(1)Y | six1 6 | 1 | 1/3 | six2 6 | 1 | -2/3 | six3 6 | 1 | 4/3 | For the triplet diquark implementation, see triplet diquark model . The particle content and the vertices of the model are summarized in the following pdf file . The implementation o",
+"title": "Sextet diquark model"
+},
+"SherpaInterface": {
+"arxiv": [
+"hep-ph/0311263"
+],
+"cats": [
+"StandardModel"
+],
+"desc": "The Sherpa interface (by C. Duhr and S. Schumann) Sherpa is a multi-purpose event generator that can be used to generate events in various physics models both at the parton and hadron level. The program can account for parton showering and hadronisation, and, where appropriate, also underlying events. The Sherpa Monte Carlo is publicly available an",
+"title": "The Sherpa interface (by C. Duhr and S. Schumann) Sherpa is a multi-purpose event generato"
+},
+"SimpleExtensions": {
+"arxiv": [],
+"cats": [
+"SimpleExtensions"
+],
+"desc": "Contact Status The 3-3-1 model The 3-3-1 model D.-M. Zhang Available yyALP ALPs coupled to photons M. Barros Available The most general Alternative Left-Right Symmetric Model An alternative Left-Right Symmetric Model - most general implementation B. Fuks Available Alternative Left-Right Symmetric Model An alternative Left-Right Symmetric Model. M. ",
+"title": "Simple extensions of the SM This is a collection of models that are simple bottom-up exten"
+},
+"StandardModel": {
+"arxiv": [],
+"cats": [
+"StandardModel"
+],
+"desc": "The Standard Model Authors Claude Duhr ETH, Zurich duhrc@… Neil Christensen Michigan State University neil@… Benjamin Fuks IPHC Strasbourg / University of Strasbourg benjamin.fuks@… Celine Degrande IPPP University of Durham celine.degrande@… Model Files SM.fr : This is the new main file (FeynRules versions >= v1.6.2). SM_old.fr : This is the older ",
+"title": "The Standard"
+},
+"StandardModelScalars": {
+"arxiv": [
+"hep-ph/0603082"
+],
+"cats": [
+"SimpleExtensions"
+],
+"desc": "This model is an extension of the SM, where a new scalar sector is added. This new sector consists in an O(n) symmetric model that only interacts with itself and with the SM Higgs boson. The implementation of the model is based on \" The minimal non-minimal Standard Model \", J.J. van der Bij, Phys.Lett.B636:56-59,2006, hep-ph/0603082. Model files SM",
+"title": "SM + Scalars"
+},
+"SusyModels": {
+"arxiv": [],
+"cats": [
+"SusyModels"
+],
+"desc": "Contact Status MSSM The Minimal Supersymmetric extension of the SM. B. Fuks Available NMSSM The Next-to-Minimal Supersymmetric Standard Model. B. Fuks Available RPV-MSSM The Minimal Supersymmetric extension of the SM including R-parity violation (trilinear RPV interactions only). B. Fuks Available R-MSSM A R-symmetric supersymmetric extension of th",
+"title": "FeynRules model database: Supersymmetric models This page contains a collection of supersy"
+},
+"TFCNC": {
+"arxiv": [
+"1104.1798",
+"1112.1707",
+"1305.4172"
+],
+"cats": [
+"EffectiveModels"
+],
+"desc": "This model is an extension of the Standard Model (SM), intended for the study of flavor-changing neutral Higgs interactions in the framework of two Higgs doublet models [1] . More general parametrizations can be found in the context of effective field theories [2] . As a generic framework, the following interactions are added to the SM Lagrangian w",
+"title": "Top FCNC"
+},
+"TechniColor": {
+"arxiv": [
+"0706.1696",
+"0809.0793",
+"0911.0931",
+"hep-ph/0405209",
+"hep-ph/0406200",
+"hep-ph/0505059",
+"hep-ph/0611341"
+],
+"cats": [
+"EffectiveModels"
+],
+"desc": "Official page : http://cp3-origins.dk/research/tc-tools . We have implemented the simplest of the recently identified walking technicolor models, which can pass the electroweak precision tests. Minimal Walking Technicolor (MWT) is an extension of the Standard Model featuring a new strong sector based on a new gauge group SU(2) technicolor with a do",
+"title": "Technicolor"
+},
+"ThreeSiteModel": {
+"arxiv": [
+"0708.2588",
+"0906.2472",
+"0906.2474",
+"hep-ph/0607124"
+],
+"cats": [
+"EffectiveModels",
+"ExtraDimModels",
+"MiscellaneousModels"
+],
+"desc": "of the 3-Site Model. Phys.Rev.D78:031701,2008 : This is a study of the LHC collider phenomenology of the 3-Site Model that uses the earlier LanHEP version that this implementation was based on. arXiv:0906.2472 : This is the 2nd FeynRules paper where this implementation was published. It contains a shortened version of the notes below. Model Files 3",
+"title": "Minimal Higgsless"
+},
+"Top-Philic-Zprime": {
+"arxiv": [
+"1410.6099",
+"1604.07421"
+],
+"cats": [
+"SimpleExtensions"
+],
+"desc": "We consider a color singlet vector particle ( V 1 ) which dominantly couples to top and anti-top. Assuming that all other interactions are weak, the relevant interaction is given by the following renormalizable Lagrangian where P L ( P R ) is a left (right)-handed projection operator. There are three free parameters, the vector resonance mass ( M V",
+"title": "Authors Jeong Han Kim (main contact) The University of Kansas jeonghan.kim@… K.C. Kong The"
+},
+"TopBNV": {
+"arxiv": [
+"1107.3805"
+],
+"cats": [
+"EffectiveModels"
+],
+"desc": "Top-quark baryon number violation The model contains baryon-(and lepton)-number-violating (BNV) four-fermion interactions like tbμc, tbue, tτdu. These interactions for instance lead to the t→b̅c̅μ⁺ decay and ub→t̅e⁺ single top production in association with a single lepton. Following 1107.3805 / PRD85(2012)016006 , the implemented mass-eigenstate o",
+"title": "Top-quark baryon number violation"
+},
+"TopEffTh": {
+"arxiv": [],
+"cats": [
+"EffectiveModels"
+],
+"desc": "& reference The top effective theory model contains all the dimension-six operators affecting top pair production, single top pair production and top decay by interfering with the SM amplitudes. Phys.Rev. D83 (2011) 034006 : S. Willenbrock, C. Zhang, Effective-Field-Theory Approach to Top-Quark Production and Decay. Model files Here is the model fi",
+"title": "Top effective theory"
+},
+"TopFCNC": {
+"arxiv": [],
+"cats": [
+"EffectiveModels"
+],
+"desc": "& reference The top effective theory model contains the dimension-six operators affecting top flavor changing processes. The UFO model can be used for computation at the NLO in QCD. Phys.Rev. D91 (2015) 034024 : C. Degrande, F. Maltoni, J. Wang, C. Zhang, Automatic computations at next-to-leading order in QCD for top-quark flavor-changing neutral p",
+"title": "Effective theory for top flavor changing interactions"
+},
+"TopHeavyRes": {
+"arxiv": [
+"1805.10835",
+"2104.09512"
+],
+"cats": [
+"SimpleExtensions"
+],
+"desc": "of the pair production, it cannot be applied the \"off-shell\" case where one of the sgluon becomes too massive to be efficiently produced at LHC, or if the slguon interaction with the top quarks are too strong. Effective theory Models In order to compare EFT and simplified models, we further provide 4TopEFT_UFO: Contains the four-top effective inter",
+"title": "Simplified Models This databased contains the reference for the top-philic models used in "
+},
+"Triplets": {
+"arxiv": [
+"0909.2666"
+],
+"cats": [
+"SimpleExtensions"
+],
+"desc": "This model is an extension of the SM, including a scalar diquark with quantum numbers SU(3) | SU(2) | U(1)Y | 3 | 1 | -1/3 | For the sextet diquark implementation, see sextet diquark model . The particle content and the vertices of the model are summarized in the following pdf file . The implementation of the model is based on \" QCD Corrections to ",
+"title": "Triplet diquark model"
+},
+"TypeIIISeeSaw": {
+"arxiv": [
+"0803.0481",
+"0805.1613",
+"1107.3463"
+],
+"cats": [
+"SimpleExtensions"
+],
+"desc": "This model describes the minimal realisation of the Type III seesaw. It is an extension of the Standard Model where a fermionic SU(2) triplet is added to the matter content in order to give mass to one neutrino via a seesaw mechanism. The fermionic triplet is introduced under the form of a heavy Dirac charged lepton tr +/- and a heavy Majorana neut",
+"title": "Type III Seesaw"
+},
+"VLC_LN": {
+"arxiv": [
+"1508.01112",
+"1805.12578"
+],
+"cats": [
+"EffectiveModels"
+],
+"desc": "This is the FeynRules model file for Vector Like Confinement model with fermions L+N described in arXiv:1508.01112 and arXiv:1805.12578 . It contains a triplet of vectors (technirho) and a triplet of scalar (technipions) which decays through anomalous couplings into SM gauge bosons Files VLC_LC.zip : the FeynRules model files and the output UFO and",
+"title": "Vector Like Confinement Model"
+},
+"VLQ": {
+"arxiv": [
+"1102.1987",
+"1211.4034",
+"1305.4172",
+"hep-ph/0607115",
+"hep-ph/0703031"
+],
+"cats": [
+"SimpleExtensions"
+],
+"desc": "This model is an extension of the Standard Model (SM) with new top partners, intended for model-independent searches of Vector-Like quarks. The corresponding FeynRules implementation is based on a minimal effective Lagrangian description, which provides a direct connection between experimental observables and the new quark couplings. All fields and",
+"title": "VLQ"
+},
+"VecLepQrk": {
+"arxiv": [
+"1811.12058"
+],
+"cats": [
+"SimpleExtensions"
+],
+"desc": "To create this vector leptoquark ( LQ ) model we need to add the extra Lagrangian terms to the usual Standard Model (SM) Lagrangian. These terms include the leptoquark with its coupling to the SM particles and the QCD interaction terms for the LQ production. Therefore the final Lagrangian for this model, as described in Ref. [1 ] becomes Model file",
+"title": "Author Joydeep Roy Institute of Theoretical Physics, Beijing jdroy@…"
+},
+"Wprime": {
+"arxiv": [
+"1208.4858",
+"hep-ph/0207290"
+],
+"cats": [
+"SimpleExtensions"
+],
+"desc": "This model is an extension of the SM, including additional interaction of fermions to a W' boson following the lowest-order effective Lagrangian described in Refs. [1 ] [2 ]: $ \\mathcal {L} = \\frac {V'_{ij}}{ 2 \\sqrt { 2 }} \\bar {f}_{i} \\gamma _{ \\mu } \\left ( g'_{R_{i,j}} ( 1 + \\gamma ^ 5 ) + g'_{L_{i,j}} ( 1 - \\gamma ^ 5 ) \\right ) W'^{ \\mu } f_j",
+"title": "W' Effective model"
+},
+"YqHEFT": {
+"arxiv": [
+"2011.09551",
+"2205.09449"
+],
+"cats": [
+"EffectiveModels"
+],
+"desc": "This model is an extension of the SM, including dim-6 effective operators which generate modifications to the Higgs Yukawa couplings to quarks, as described in Ref [1 ] : $ \\mathcal {L} = - y^{NP}_d \\frac { |H|^ 2 }{vev^ 2 } \\, \\bar {Q}_L d_R H - y_u^{NP} \\frac {|H|^ 2 }{vev^ 2 } \\, \\bar {u}_R Q_L H + h.c. $ where vev=246 GeV and y u NP, y d NP are",
+"title": "Effective model for modifications to Higgs Yukawa couplings"
+},
+"dim6top": {
+"arxiv": [
+"1802.07237",
+"1906.12310"
+],
+"cats": [
+"EffectiveModels"
+],
+"desc": "of top-quark processes were defined as linear combinations of Warsaw basis operator coefficients. They match the interference structure of the EFT with SM amplitudes and give a direct parametrization of the top-quark couplings to physical W and Z gauge bosons (see Appendices C, D, and E of the note for degrees of freedom definitions). The CKM matri",
+"title": "A complete top-quark EFT implementation"
+},
+"goldstino": {
+"arxiv": [],
+"cats": [
+"SusyModels"
+],
+"desc": "& references The model contains an automated computation of the supercurrent using the superspace module of FeynRules. The supercurrent is then coupled to the gravitino and goldstino fields. More information can be found in N.D. Christensen, P. de Aquino, N. Deutschmann, C. Duhr, B. Fuks, C. Garcia-Cely, O. Mattelaer, K. Mawatari, B. Oexl and Y. Ta",
+"title": "Extension of the Minimal Supersymmetric Standard"
+},
+"kkg_FV": {
+"arxiv": [
+"1409.7607",
+"1412.3094"
+],
+"cats": [
+"ExtraDimModels",
+"SimpleExtensions"
+],
+"desc": "Colored vector bosons from new strong dynamics, Kaluza-Klein gluons or KKg’s (G*) in a dual 5D picture, have been searched for mainly in the t-tbar channel. The analysis in 1409.7607v2 analyzes the tc decay as depicted below: The benchmark adopted here is a simple renormalizable model of an extended color gauge sector, which realizes next-to-minima",
+"title": "A Kaluza-Klein Gluon Model with FCNC Decay to a Single Top Quark"
+},
+"modcolorS_trip": {
+"arxiv": [
+"1010.4309",
+"1409.7607"
+],
+"cats": [
+"SimpleExtensions"
+],
+"desc": "The color-triplet (Phi) is a heavy hadronic resonance with fractional electric charge. The Feynman diagram for decay to tb is below. In particular, it is possible to produce triplet, anti-triplet, and sextet particles; but the LHC is a proton-proton machine and so the triplet production is enhanced by the parton-parton luminosity of the quark-quark",
+"title": "A Color Triplet Model with Decay to Top and Bottom Quark"
+},
+"pNG": {
+"arxiv": [
+"1708.02253",
+"1912.04008"
+],
+"cats": [
+"SimpleExtensions"
+],
+"desc": "pseudo-Nambu-Goldstone (pNG) Dark Matter pseudo-Nambu-Goldstone (pNG) dark matter in a complex scalar singlet model with a softly broken global U(1) symmetry. Reference: C. Arina, A. Beniwal, C. Degrande, J. Heisig and A. Scaffidi, Global fit of pseudo-Nambu-Goldstone Dark Matter , JHEP04 (2020) 015, arXiv:1912.04008 . Model files Author: A. Beniwa",
+"title": "pseudo-Nambu-Goldstone (pNG) Dark Matter pseudo-Nambu-Goldstone (pNG) dark matter in a com"
+},
+"pSPSS": {
+"arxiv": [
+"2210.10738",
+"2212.00562",
+"2307.06208",
+"2308.07297"
+],
+"cats": [
+"SimpleExtensions"
+],
+"desc": "The pSPSS describes the interactions of a pseudo-Dirac pair of two Majorana degrees of freedom $ N_ 1 $ and $ N_ 2 $ generically appearing in low-scale seesaw models protected by a lepton-number like symmetry. In the lepton number conserving (LNC) limit the interactions of the symmetry protected seesaw scenario (SPSS) with the Standard Model are $ ",
+"title": "pSPSS: Phenomenological symmetry protected seesaw scenario"
+},
+"topBSM": {
+"arxiv": [
+"1305.7386"
+],
+"cats": [
+"SimpleExtensions"
+],
+"desc": "Beyond-SM Operators with the Top Quark Motivation This model is a reimplementation of the model behind the following paper: [@frederix2009top]. The paper looks at top pair invariant mass distribution as a window for new physics by studying the effects that various s-channel resonance would exert. The original model was implemented in MadGraph4 . He",
+"title": "Annex"
+},
+"yyALP": {
+"arxiv": [],
+"cats": [
+"SimpleExtensions"
+],
+"desc": "Photon-induced production of two ALPs: one short-lived that decays into leptons (electrons, muons and taus) and one long-lived that does not decay. Model contacts Maura Barros, LIP, maura.barros[at]cern.ch Last modified 3 years ago Last modified on Mar 10, 2024, 11:41:46 AM Attachments (1) yyALP_UFO.zip ( 62.7 KB ) - added by MauraBarros 3 years ag",
+"title": "yyALP"
+}
+}

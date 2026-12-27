@@ -1,0 +1,9 @@
+#!/bin/bash
+# Succeeds where a GPU can be used: on this machine, or in the batch system that runs the studies. RAVEL_GPU=1 forces it, RAVEL_GPU=0 forbids it.
+[[ ${RAVEL_GPU:-} != 0 ]] || exit 1
+PATH=$PATH:${USER_PATH:-}  # the commands of a batch system are often on the person's own PATH only
+[[ ${RAVEL_GPU:-} != 1 ]] || exit 0
+nvidia-smi -L 2>/dev/null | grep -q GPU && exit 0
+command -v sinfo >/dev/null && sinfo -h -o '%G' 2>/dev/null | grep -qi gpu && exit 0
+command -v condor_status >/dev/null && [[ -n $(condor_status -af TotalGpus 2>/dev/null | grep -v '^0$\|undefined' | head -1) ]] && exit 0
+exit 1

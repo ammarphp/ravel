@@ -1,0 +1,7 @@
+# on top of integrals.lock: pySecDec==1.6.6
+# python -m pip install --no-deps --no-build-isolation --no-index --find-links FOLDER --require-hashes -r THIS
+pysecdec==1.6.6 --hash=sha256:830278f7d0be83ab52e6ab8df590b22792570390c0b7bfedbc6ddd7b235d2efb
+nest-asyncio==1.6.0 --hash=sha256:87af6efd6b5e897c81050477ef65c62e2b2f35d51703cae01aff2905b1852e1c
+numpy==2.5.5 --hash=sha256:704d819265e5d1064d932968e9ee85fff2103ccc78c05b878c06943ba27b8507
+sympy==1.14.0 --hash=sha256:e091cc3e99d2141a0ba2847328f5479b05d94a6635cb96148ccb3f34671bd8f5
+mpmath==1.3.0 --hash=sha256:a0b2b9fe80bbcd81a6647ff13108738cfb482d481d826cc0e02f5b35e5c88d2c

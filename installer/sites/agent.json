@@ -1,0 +1,7 @@
+{"command": ["python3", "/opt/agent.py", "--model", "{model}", "--address", "{address}"],
+ "resume": ["python3", "/opt/agent.py", "--model", "{model}", "--address", "{address}", "--resume", "{id}"],
+ "login": "{login}",
+ "notes": "{notes}",
+ "python": ["python3"],
+ "env": {},
+ "mounts": [["{program}", "/opt/agent.py"]]}

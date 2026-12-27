@@ -1,0 +1,12 @@
+#!/bin/bash
+# Print the path of a wolframscript that answers on this machine, or nothing. It asks the kernel for its version and does nothing else:
+# no activation, no licence file opened, no key asked for. RAVEL_WOLFRAM can name a command that behaves like wolframscript and runs the step elsewhere.
+answers() { [[ $(HOME=${USER_HOME:-$HOME} timeout 60 "$1" -code '$VersionNumber' </dev/null 2>/dev/null | tail -1) =~ ^[0-9]+\.[0-9]* ]]; }
+export PATH=${USER_PATH:-$PATH}
+module=$(bash -lc 'module -t avail 2>&1 | grep -iE "^(mathematica|wolfram)" | tail -1 | cut -d"(" -f1' 2>/dev/null)
+for w in "${RAVEL_WOLFRAM:-}" "$(command -v wolframscript)" "$([[ -z $module ]] || bash -lc "module load $module; command -v wolframscript" 2>/dev/null)" \
+  /usr/local/Wolfram/*/*/Executables/wolframscript /usr/local/Wolfram/*/Executables/wolframscript /opt/Wolfram/*/*/Executables/wolframscript \
+  "${USER_HOME:-$HOME}"/Wolfram/*/*/Executables/wolframscript; do
+  [[ -n $w && -x $w ]] && answers "$w" && { echo "$w"; exit 0; }
+done
+exit 1

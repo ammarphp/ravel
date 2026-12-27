@@ -1,0 +1,4 @@
+# on top of ml.lock: energyflow
+# python -m pip install --no-deps --no-build-isolation --no-index --find-links FOLDER --require-hashes -r THIS
+EnergyFlow==1.4.0 --hash=sha256:90ed6d8b8553c69226b9f28d45c1aa362c0ad918426e1264f0b73cfe5cdf33f6
+wurlitzer==3.1.1 --hash=sha256:0b2749c2cde3ef640bf314a9f94b24d929fe1ca476974719a6909dfc568c3aac

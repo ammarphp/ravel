@@ -1,0 +1,10 @@
+{"command": ["/opt/agent", "-p", "--model", "{model}", "--effort", "high", "--permission-mode", "bypassPermissions", "--strict-mcp-config",
+             "--setting-sources", "", "--settings", "{\"bashOutputMaxChars\": 60000}", "--output-format", "stream-json", "--verbose"],
+ "resume": ["/opt/agent", "-p", "--model", "{model}", "--effort", "high", "--permission-mode", "bypassPermissions", "--strict-mcp-config",
+            "--setting-sources", "", "--settings", "{\"bashOutputMaxChars\": 60000}", "--output-format", "stream-json", "--verbose", "--resume", "{id}"],
+ "login": "{login}",
+ "notes": "{notes}",
+ "python": ["python3"],
+ "env": {"CLAUDE_CONFIG_DIR": "/login", "DISABLE_AUTOUPDATER": "1", "BASH_DEFAULT_TIMEOUT_MS": "1200000", "BASH_MAX_TIMEOUT_MS": "21600000"},
+ "calculators": {"CLAUDE_CODE_PROMPT_CACHE_TTL": "1h", "CLAUDE_CODE_IDLE_COMPACT_MIN_TOKENS": "1000000000"},
+ "mounts": [["{program}", "/opt/agent"]]}

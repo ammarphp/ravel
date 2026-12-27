@@ -1,23 +1,16 @@
 cff-version: 1.2.0
-title: "RAVEL connects scientific questions to plans, physics tools, reviewed results and the next experiment."
-message: "If you use this software, please cite it and its upstream dependencies listed in the README."
+message: "If you use RAVEL in your work, please cite it as below."
+title: "RAVEL: Research Automation, Verification, and Experimentation Laboratory"
+abstract: "RAVEL carries out studies in high-energy physics from a question in plain words to checked results, figures and a short paper."
 type: software
 authors:
   - given-names: Ammar
     family-names: Aziz
-    email: 191796375+ammarphp@users.noreply.github.com
-abstract: >-
-  RAVEL connects scientific questions to plans, physics tools, reviewed results and the next
-  experiment. It supports collider research and reinterpretation, supplied-event analysis,
-  model calculations, statistical inference and iterative research workflows.
+version: 1.4.0
+date-released: 2026-12-27
+license: Apache-2.0
 keywords:
   - high-energy physics
-  - collider research
+  - collider phenomenology
+  - event generation
   - reinterpretation
-  - supplied-event analysis
-  - model calculations
-  - statistical inference
-  - iterative research workflows
-license: Apache-2.0
-repository-code: "https://github.com/ammarphp/ravel"
-version: 1.3.0

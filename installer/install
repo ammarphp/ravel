@@ -1,0 +1,37 @@
+#!/bin/bash
+# Install RAVEL and the physics software it uses into one folder.
+#
+#   installer/install core|default|full|NAME,NAME FOLDER [--accept NAME,NAME] [--models CALCULATORS,OTHERS] [--site "slurm partition=P account=A" [--gpu "partition=G"]] [--yes]
+#   installer/install check FOLDER         start every installed tool once and rewrite the software page
+#   installer/install site FOLDER          write the site files, for another batch system or model: remove the folder site before
+#   installer/install site FOLDER --mine MY-FOLDER   to use somebody else's installation: site files, sign-in folder and command of your own
+#
+# Everything goes into FOLDER, nothing into your home folder. At the start it asks two things: whether you accept the licences of the tools that
+# have their own, and which model calculates and which plans and reviews (suggested: sonnet,sonnet,intake=opus,planner=opus). --accept and --models answer in advance;
+# --yes takes the suggestions and leaves out the tools whose licence was not accepted. After a stop, give the same command again: finished
+# tools are not made again. The programs of a study run on this machine; --site sends them to Slurm or HTCondor (installer/sites/README.md).
+# The full set takes about an hour on 30 processors, and several hours on a shared disk. On a cluster, answer in advance and give the command to a batch job.
+set -euo pipefail
+src=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)
+[[ $# -ge 2 && $2 != -* ]] || { sed -n '2,13s/^# \{0,1\}//p' "$0"; exit 2; }
+[[ $(uname -sm) == "Linux x86_64" ]] || { echo "This installer is for Linux on x86_64. On another machine, use a Linux computer or a virtual one."; exit 1; }
+mine=; [[ " $* " != *" --mine "* ]] || mine=yes  # an installation that others may only read: nothing in it is touched
+[[ -z $mine || -e $2/conda/.done && -x $2/bin/ravel ]] || { echo "There is no finished installation in $2, or you may not read it."; exit 1; }
+[[ -n $mine ]] || mkdir -p "$2"; P=$(cd "$2" && pwd -P)
+[[ $P != *[[:space:]]* && ${#P} -lt 90 ]] || { echo "Choose a folder whose full path has no blank and fewer than 90 characters: $P"; exit 1; }
+[[ -n $mine ]] || mkdir -p "$P"/{home,cache,tmp,log,downloads/src,tools/bin,accepted}
+# A clean shell. Every place where a program keeps its caches is inside FOLDER before the first download.
+clean=(env -i HOME="$P/home" PATH=/usr/bin:/bin LANG=C.UTF-8 TERM="${TERM:-dumb}" TMPDIR="$P/tmp" XDG_CACHE_HOME="$P/cache" PIP_CACHE_DIR="$P/cache/pip"
+  PIP_CONFIG_FILE=/dev/null CONDA_PKGS_DIRS="$P/cache/conda" CONDARC="$P/home/.condarc" CONDA_DEFAULT_THREADS=8 CARGO_HOME="$P/cache/cargo" PYTHONDONTWRITEBYTECODE=1
+  PREFIX="$P" USER_PATH="$PATH" USER_HOME="$HOME" MODULESHOME="${MODULESHOME:-}" MIRROR="${MIRROR:-}" RAVEL_WOLFRAM="${RAVEL_WOLFRAM:-}" RAVEL_GPU="${RAVEL_GPU:-}")
+for v in http_proxy https_proxy no_proxy SSL_CERT_FILE; do [[ -z ${!v:-} ]] || clean+=("$v=${!v}"); done
+if [[ ! -e $P/conda/.done ]]; then
+  echo "First the installer's own Python (Miniforge, about two minutes), then two questions."
+  IFS=$'\t' read -r _ _ _ url file _ sha _ < <(awk -F'\t' '$2=="Miniforge3"' "$src/files.tsv")
+  if [[ -n ${MIRROR:-} && -f $MIRROR/$file ]]; then cp "$MIRROR/$file" "$P/downloads/$file"
+  else curl -sSfL --retry 5 -C - -o "$P/downloads/$file" "$url" || { echo "Could not fetch $url. Check the network and give the command again."; exit 1; }; fi
+  echo "$sha  $P/downloads/$file" | sha256sum -c --quiet || { rm -f "$P/downloads/$file"; echo "The checksum of $file is wrong. The file was removed. Give the command again."; exit 1; }
+  rm -rf "$P/conda"; "${clean[@]}" bash "$P/downloads/$file" -b -p "$P/conda" > "$P/log/conda.log" 2>&1 || { tail "$P/log/conda.log"; exit 1; }
+  touch "$P/conda/.done"
+fi
+exec "${clean[@]}" "$P/conda/bin/python" "$src/install.py" "$@"

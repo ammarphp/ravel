@@ -1,0 +1,14 @@
+#!/bin/bash
+# flexiblesusy                    the models that are built here
+# flexiblesusy MODEL              an example input of this model, with the meaning of every entry
+# flexiblesusy MODEL IN.in OUT    spectrum, mixings and decays in SLHA form. Status 1 and block SPINFO 4 say that the point has no spectrum
+M=${CONDA_PREFIX:?}/models
+case $# in
+  0) cat "$M/models.txt"; exit ;;
+  1) [[ -f $M/$1/LesHouches.in ]] || { echo "no model $1 here:" >&2; cat "$M/models.txt" >&2; exit 2; }; cat "$M/$1/LesHouches.in"; exit ;;
+esac
+[[ -x $M/$1/run ]] || { echo "no model $1 here:" >&2; cat "$M/models.txt" >&2; exit 2; }
+[[ -f $2 ]] || { echo "no input file $2" >&2; exit 2; }
+"$M/$1/run" --slha-input-file="$2" --slha-output-file="$3" "${@:4}"; s=$?
+[[ $s == 0 ]] || sed -n '/^Block SPINFO/,/^Block/{/^ *[34] /p}' "$3" >&2
+exit $s

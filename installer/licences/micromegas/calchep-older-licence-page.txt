@@ -1,0 +1,37 @@
+
+
+ CalcHEP Licence 
+
+
+
+             Non-profit Use Licence Agreement 
+
+This Agreement is to be held between the Author of the CalcHEP
+program and a Party which acquires the program. On acquiring the
+program the Party agrees to be bound by terms of this agreement.
+
+
+ 1. This Licence entitles the Licensee (one person) and the Licensee's
+research group to obtain a copy of the source or executable code of CalcHEP
+and to use the acquired program for academic research or other non-profit 
+purposes within a research group; or, it entitles the Licensee 
+(a company, organisation or computing center) to install the program 
+and allow an access to the
+executable code to the members of the Licensee for academic 
+research or other non-profit use. No user or site will re-distribute the 
+source code or executable code to a third party in the original or modified 
+form without a written permission of the Author.
+
+
+
+ 2. This Licence does not permit any commercial (profit-making or
+proprietary) use or re-licensing or re-distributions. Persons interested
+in a for-profit use should contact the Author.
+
+
+ 3. The Author of CalcHEP does not guarantee that the program is free 
+of errors or meets its specification and cannot be held responsible for loss 
+or consequential damage as a result of using it.
+
+
+

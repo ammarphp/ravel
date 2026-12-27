@@ -1,0 +1,68 @@
+{
+ "method": "lite",
+ "rows": {
+  "labels": { "0": 258780, "1": 242431, "2": 280141, "3": 329785, "4": 153173, "5": 230023 },
+  "samples": { "gluon": 258780, "light quark": 242431, "bottom quark": 280141, "boson to two light quarks": 329785, "boson to two bottom quarks": 153173, "top quark": 230023 }
+ },
+ "versions": {
+  "python": "3.12.16",
+  "numpy": "2.5.5",
+  "torch": "2.13.0",
+  "xgboost": "3.4.2"
+ },
+ "extra": [
+  "charge",
+  "charged_hadron",
+  "neutral_hadron",
+  "photon",
+  "electron",
+  "muon"
+ ],
+ "same": "pt",
+ "classes": 6,
+ "settings": {},
+ "recipe": {
+  "batch": 1024,
+  "rounds": 20,
+  "rate": 0.005,
+  "decay": 0.0001,
+  "optimiser": "adamw",
+  "schedule": "cycle",
+  "mirror": false
+ },
+ "scaling": {
+  "mean": [ 0.00036715614260174334, 0.00011436898057581857, 1.4067316055297852, 1.7067396640777588, -5.365818023681641, -5.353006362915039, 0.23797789216041565, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0
+  ],
+  "std": [ 0.23611873388290405, 0.22519175708293915, 1.7817350625991821, 1.762482762336731, 1.7680596113204956, 1.7449907064437866, 0.22322635352611542, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0
+  ]
+ },
+ "device": "cuda",
+ "round": 20,
+ "validation": {
+  "loss": 0.6876659393310547
+ },
+ "minutes": 15.465323281288146,
+ "log": [
+  { "round": 1, "training_loss": 1.0748, "loss": 0.9685, "seconds": 32.3 },
+  { "round": 2, "training_loss": 0.9444, "loss": 0.8778, "seconds": 36.8 },
+  { "round": 3, "training_loss": 0.9153, "loss": 0.8497, "seconds": 41.7 },
+  { "round": 4, "training_loss": 0.8947, "loss": 0.8401, "seconds": 26.0 },
+  { "round": 5, "training_loss": 0.8775, "loss": 0.8262, "seconds": 26.2 },
+  { "round": 6, "training_loss": 0.863, "loss": 0.8207, "seconds": 32.8 },
+  { "round": 7, "training_loss": 0.8499, "loss": 0.8203, "seconds": 32.8 },
+  { "round": 8, "training_loss": 0.8381, "loss": 0.7882, "seconds": 32.1 },
+  { "round": 9, "training_loss": 0.8254, "loss": 0.7558, "seconds": 32.5 },
+  { "round": 10, "training_loss": 0.812, "loss": 0.7657, "seconds": 37.5 },
+  { "round": 11, "training_loss": 0.7997, "loss": 0.7597, "seconds": 69.0 },
+  { "round": 12, "training_loss": 0.7897, "loss": 0.7412, "seconds": 73.6 },
+  { "round": 13, "training_loss": 0.7805, "loss": 0.7182, "seconds": 60.8 },
+  { "round": 14, "training_loss": 0.7711, "loss": 0.7103, "seconds": 58.9 },
+  { "round": 15, "training_loss": 0.7634, "loss": 0.7008, "seconds": 59.0 },
+  { "round": 16, "training_loss": 0.7553, "loss": 0.6931, "seconds": 58.8 },
+  { "round": 17, "training_loss": 0.7511, "loss": 0.6917, "seconds": 58.3 },
+  { "round": 18, "training_loss": 0.7479, "loss": 0.6899, "seconds": 54.2 },
+  { "round": 19, "training_loss": 0.746, "loss": 0.689, "seconds": 52.6 },
+  { "round": 20, "training_loss": 0.7446, "loss": 0.6877, "seconds": 52.1 }
+ ],
+ "made_by": "first.py make, seeds 1 to 384; see ../README.md"
+}

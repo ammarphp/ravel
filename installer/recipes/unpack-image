@@ -1,0 +1,25 @@
+#!/bin/bash
+# unpack-image MANIFEST FOLDER: the layers of a container image, one over the other, in FOLDER/image, and its settings in FOLDER/environment, for in-image.
+# The layers lie beside the manifest. Folders that belong to the machine and not to the image are left out.
+# A file .wh.NAME in a layer removes NAME of the layers below it. .wh..wh..opq removes all that they put into that folder.
+set -euo pipefail
+from=${1%/*}; mkdir -p "$2/image"; cd "$2/image"
+for layer in $(tr -d ' \n' < "$1" | sed 's/.*"layers"//' | grep -oE 'sha256:[0-9a-f]{64}'); do
+  layer=$from/${layer#sha256:}
+  list=$(tar tvzf "$layer" | sed -E 's/^(\S+)( +\S+){4} /\1 /')
+  while IFS= read -r gone; do
+    case $gone in
+      */.wh..wh..opq) find "./${gone%/*}" -mindepth 1 -delete 2>/dev/null || true ;;
+      *) rm -rf "./${gone%/*}/${gone##*/.wh.}" ;;
+    esac
+  done < <(sed -nE 's/^\S+ (.*\/)?(\.wh\..*)$/.\/\1\2/p' <<< "$list")
+  tar xzf "$layer" --no-same-owner --delay-directory-restore --exclude='.wh.*' --exclude='dev/*'
+  while IFS= read -r folder; do chmod u+rwx "./$folder"; done < <(sed -nE '/^d(rwx|rws)/!s/^d\S+ //p' <<< "$list")
+done
+for d in dev proc sys tmp run root home mnt media srv boot lost+found workdir afs alrb cvmfs eos; do rm -rf "./$d"; done
+"$PREFIX/conda/bin/python" - "$1" > ../environment <<'END'
+import json, pathlib, sys
+m = pathlib.Path(sys.argv[1])
+c = json.loads((m.parent/json.loads(m.read_text())["config"]["digest"][7:]).read_text())
+sys.stdout.write("".join(v+"\0" for v in c["config"]["Env"] if v.split("=")[0] not in ("HOME", "USER")))
+END

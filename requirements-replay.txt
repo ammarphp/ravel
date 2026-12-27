@@ -1,3 +1,0 @@
-# Frozen, hashed CPython 3.12 replay/test dependencies. This is not the native HEP stack.
-# Regeneration and clean-install instructions: docs/cli.md.
--r requirements-replay.lock

@@ -1,0 +1,7 @@
+# on top of rivet.lock: contur[spey]==3.1.5, and spey-pyhf==0.2.2 for the limits of MadAnalysis 5 (it takes spey from here)
+# python -m pip install --no-deps --no-build-isolation --no-index --find-links FOLDER --require-hashes -r THIS
+spey==0.2.7 --hash=sha256:42dc05e4ebcaaf4d48db3d10796bde82493e93031b0b047fcafdadbc889d7dbe
+semantic-version==2.10.0 --hash=sha256:de78a3b8e0feda74cabc54aab2da702113e33ac9d9eb9d2389bcf1f58b7d9177
+iminuit==2.33.0 --hash=sha256:fea96c8b5cafa22c9be50b88a760a9c13906eb6fbba0fcf41299d0518df85554
+ttkbootstrap==2.2.8 --hash=sha256:12421b0f7ae88f4a420d37bd44986c85ef6f616e8a2fbabd6ea61b19757fccce
+spey-pyhf==0.2.2 --hash=sha256:a52c3da2c09253d1b79596abcc06b300bc85d66baae50e98e45bb42e0eb7bcf1

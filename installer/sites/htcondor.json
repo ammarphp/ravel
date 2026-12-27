@@ -1,0 +1,2 @@
+{"site": "condor",
+ "options": {"request_cpus": "{cpus}", "request_memory": "{mem}", "request_disk": "{disk}", "should_transfer_files": "{should_transfer_files}"}}

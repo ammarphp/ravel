@@ -1,0 +1,11 @@
+{"command": ["/opt/codex/codex", "exec", "--json", "--skip-git-repo-check", "--dangerously-bypass-approvals-and-sandbox", "--no-subagents", "--model", "{model}",
+             "-c", "model_reasoning_effort=\"high\"", "-c", "web_search=\"live\"", "-c", "allow_login_shell=false", "--disable", "plugins", "--disable", "apps",
+             "-c", "model_provider=\"ravel\"", "-c", "model_providers.ravel={name=\"OpenAI\", wire_api=\"responses\", requires_openai_auth=true, supports_websockets=true, stream_idle_timeout_ms=1800000}", "-"],
+ "resume": ["/opt/codex/codex", "exec", "resume", "--json", "--skip-git-repo-check", "--dangerously-bypass-approvals-and-sandbox", "--model", "{model}",
+            "-c", "model_reasoning_effort=\"high\"", "-c", "web_search=\"live\"", "-c", "allow_login_shell=false", "--disable", "plugins", "--disable", "apps",
+            "-c", "model_provider=\"ravel\"", "-c", "model_providers.ravel={name=\"OpenAI\", wire_api=\"responses\", requires_openai_auth=true, supports_websockets=true, stream_idle_timeout_ms=1800000}", "{id}", "-"],
+ "login": "{login}",
+ "notes": "{notes}",
+ "python": ["python3"],
+ "env": {"CODEX_HOME": "/login", "CODEX_SQLITE_HOME": "/run"},
+ "mounts": [["{program}", "/opt/codex"]]}

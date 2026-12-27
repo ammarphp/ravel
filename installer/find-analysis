@@ -1,0 +1,33 @@
+#!/bin/bash
+# find-analysis WORDS: published searches and measurements, with the framework installed here that runs each (none: no routine here). All words must be in the line.
+# With the number of a paper it also lists what its authors published themselves, so that an empty list here is not taken for no public code.
+# Capitals, a hyphen inside a word and a plural s do not matter: titles write semileptonic, semi-leptonic and semi leptonic.
+# grep only: awk is a link into /etc, which a recorded run does not have.
+tools=$(dirname "$(dirname "$(readlink -f "$0")")")
+head -1 "$tools/rivet/analyses.tsv"
+lines=$(cat "$tools"/*/analyses.tsv | grep -v '^framework	' | sort -u)
+for w in $*; do
+  how=-iF
+  if [[ $w =~ ^[A-Za-z-]{4,}$ ]]; then
+    letters=${w%[sS]} how=-iE w=
+    for ((i = 0; i < ${#letters}; i++)); do [[ ${letters:i:1} == - ]] && w+='[- ]?' || w+="${letters:i:1}-?"; done
+  fi
+  lines=$(grep $how -- "$w" <<< "$lines" || true)
+done
+if [[ -n $lines ]]; then printf '%s\n' "$lines"; else echo "No routine installed here has all these words. This does not say whether the authors published their code."; fi
+# compared.tsv: each routine that was held against its own paper, a line for each signal. The rest is named too: a routine nobody compared can be off by any factor.
+compared=$tools/detected/compared.tsv never= shown=
+[[ -f $compared && $(wc -l <<< "$lines") -le 60 ]] && while IFS=$'\t' read -r framework routine _; do
+  [[ $framework =~ ^(simpleanalysis|checkmate|madanalysis5.*|hackanalysis|llp-recasting|mapyde)$ ]] || continue
+  found=$(grep -F -- "$framework	$routine	" "$compared" | cut -f1,2,4-); [[ -n $found ]] && shown+=$found$'\n' || never+=" $framework/$routine"
+done <<< "$lines"
+[[ -z $shown ]] || printf '\nHeld against their papers with own events, ours / published. "off" is more than a quarter away, or one region more than a factor of two; the note says why and what does better:\n%s\n%s' "$(head -1 "$compared" | cut -f1,2,4-)" "$(sort -t$'\t' -k5,5r <<< "${shown%$'\n'}")"$'\n'
+[[ -z $never ]] || printf '\nNever held against their papers, so compare a yield first:%s\n' "$never"
+for w in $*; do [[ ${w^^} =~ ^(ARXIV:)?[0-9]{4}\.[0-9]{4,5}$|^(CMS-)?[A-Z0-9]{3}-[0-9]{2}-[0-9]{3}$|^(ATLAS-)?[A-Z]{4}-20[0-9]{2}-[0-9]+$ ]] && number=$w; done
+if [[ -n $number ]]; then
+  [[ -n $(grep -v '^none	' <<< "$lines") || ! -x $tools/bin/agentrivet ]] || echo "No routine here runs this paper. agentrivet, with its arXiv number and a folder, drafts one and holds it against the authors' own numbers: /guides/rivet.md"
+  echo "What the authors published themselves:"
+  timeout 150 python3 -m ravel.papers public "$number" 2>&1 || echo "The web did not answer. In your session: python3 -m ravel.papers public $number"
+else
+  echo "With the number of a paper (from arXiv, or the report number of ATLAS or CMS) it also lists what the authors published themselves: code, efficiencies, cutflows, covariances, limits."
+fi

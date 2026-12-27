@@ -1,0 +1,47 @@
+#!/usr/bin/env -S in-env herwig python3
+"""lhe-order EVENTS.lhe[.gz] [PARTS]: MadGraph's multi-jet events (ickkw = 1) in the order that Herwig needs to join them, those with the most partons last.
+
+Once Herwig 7.3.0 has met an event with the highest number of partons, it hardly removes those with fewer any more. In MadGraph's own order the joined rate comes out up to 1.4 times too high,
+with too many events at and above the joining scale. This writes ordered.1.lhe to ordered.PARTS.lhe into the folder where you are, each with events of every process, and says what goes into
+LHE-MGMerging.in. Samples at next-to-leading order (LHE-FxFx.in) do not need it."""
+import collections
+import gzip
+import re
+import sys
+
+if len(sys.argv) not in (2, 3) or sys.argv[1] in ("-h", "--help"):
+    sys.exit(__doc__)
+name, parts = sys.argv[1], int(sys.argv[2]) if len(sys.argv) == 3 else 1
+head, event, events = [], [], collections.defaultdict(list)
+with (gzip.open if name.endswith(".gz") else open)(name, "rt") as f:
+    for line in f:
+        if event or re.match(r"\s*<event[ >]", line):
+            if not event:  # the first event ends the head
+                top = head[next(i for i, x in enumerate(head) if re.match(r"\s*<init[ >]", x))+1:]  # not <initrwgt>, the list of variations before it
+                energy = 2*(float(top[0].split()[2])*float(top[0].split()[3]))**.5
+            event.append(line)
+            if "</event>" in line:
+                text = "".join(event)
+                # a value as large as the energy of the collision marks a parton that is not to be joined
+                partons = sum(float(x) < .99*energy for x in re.findall(r'pt_clust_\d+="\s*([^"\s]+)', text))
+                events[partons, event[1].split()[1]].append(text)
+                event = []
+        elif not events:
+            head.append(line)
+if "npNLO" in next(iter(events.values()))[0]:
+    sys.exit("These events are at next-to-leading order. Give the file as it is to LHE-FxFx.in; the order makes no difference there.")
+if not any(n for n, _ in events):
+    sys.exit("No event says at which pT its partons are joined (pt_clust). Make the sample with extra partons, ickkw = 1 and xqcut above 0.")
+found = collections.Counter(p for _, p in events for _ in events[_, p])
+listed = [x.split()[3] for x in top[1:1+int(top[0].split()[9])]]
+if few := [p for p in listed if found[p] < parts]:
+    sys.exit(f"Herwig stops at a file without events of every process in its <init> block, and process {', '.join(few)} has fewer than {parts}. Take fewer parts, or more events.")
+print("Partons to join: "+", ".join(f"{sum(len(events[k]) for k in events if k[0] == n)} events with {n}" for n in sorted({n for n, _ in events})))
+for i in range(parts):
+    mine = [x for k in sorted(events) for x in events[k][i::parts]]
+    with open(f"ordered.{i+1}.lhe", "w") as f:
+        f.writelines([*head, *mine, "</LesHouchesEvents>\n"])
+    print(f"ordered.{i+1}.lhe: Herwig run FILE.run -N {len(mine)} -s {i+1}")
+least = re.search(r"([\d.]+)\s*=\s*xqcut", "".join(head))
+print(f"In LHE-MGMerging.in: FileName ordered.N.lhe, njetsmax {max(n for n, _ in events)}, ETClus above xqcut{f' ({least[1]} GeV)' if least else ''}, at two values.\n"
+      "Run each file to its end: a part of it holds only the events with few partons. The rate is the mean of the files.")

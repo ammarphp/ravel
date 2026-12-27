@@ -1,0 +1,832 @@
+# What the installer installs. One table per tool. RECIPES.md explains every field.
+
+[bubblewrap]
+set = "core"
+only_if = "! command -v bwrap"
+otherwise = "the one of this machine is used"
+
+[build]
+set = "core"
+check = "in-env build bash -c '$CC --version | head -1; $FC --version | head -1'"
+page = ["Build", """in-env build bash                       C, C++ and Fortran compilers (gcc 13), make, cmake, git; $CC, $CXX and $FC are set"""]
+[main]
+set = "core"
+needs = ["build"]
+check = "python3 -c 'import pyhf, iminuit, cabinetry, uproot, awkward, hist, mplhep, sympy, pandas, pylhe, pyhepmc, vector, lhapdf, particle, emcee, flavio, smelli; print(\"Python with pyhf\", pyhf.__version__)'"
+
+[ravel]
+set = "core"
+needs = ["main"]
+made_from = ["pyproject.toml", "src/ravel/**/*"]
+
+["madgraph-3.7"]
+set = "core"
+needs = ["loops", "pythia"]
+files = ["src/MG5_aMC_v3.7.0.tar.gz", "src/RunningCoupling.tgz", "src/MG5aMC_PY8_interface-*"]
+# The page's command: a process generated, launched and showered, as a worker does it.
+check = '''printf 'set automatic_html_opening False\ngenerate p p > e+ e-\noutput z\nlaunch z\nshower=PYTHIA8\nset nevents 100\nset iseed 3\n' > z.mg5
+mg5_aMC z.mg5 > z.log 2>&1 || { tail z.log; exit 1; }
+n=$(gunzip -c z/Events/run_01/unweighted_events.lhe.gz | grep -c '<event>'); s=$(gunzip -c z/Events/run_01/tag_1_pythia8_events.hepmc.gz | grep -c '^E ')
+[[ $n == 100 && $s == 100 ]] || { echo "$n events generated, $s showered"; exit 1; }
+echo "$(grep -o 'VERSION 3[0-9.]*' z.log | head -1): mg5_aMC FILE made 100 p p > e+ e- events, showered by PYTHIA8"'''
+page = ["Generate", """mg5_aMC FILE, mg5_aMC-2.9 FILE          MadGraph5_aMC@NLO 3.7.0 and 2.9.27: LO, NLO and loops, no network needed, on $CPUS cores. Start with import model NAME (sm, loop_sm).
+                                        After launch write shower=PYTHIA8. Use 2.9.27 for matched jets and for NLO with W, Z or top (3.7.0 can be a few percent off there)
+                                        Defaults and source: $TOOLS/madgraph-{3.7,2.9}/mg5/madgraph/various/banner.py; search only inside those folders.
+                                        Other tools may ship a command of the same name: check with command -v."""]
+["madgraph-2.9"]
+set = "core"
+needs = ["loops", "pythia"]
+files = ["src/MG5_aMC_v2.9.27.tar.gz", "src/RunningCoupling.tgz", "src/MG5aMC_PY8_interface-*"]
+# The page's command: a process generated, launched and showered, as a worker does it.
+check = '''printf 'set automatic_html_opening False\ngenerate p p > e+ e-\noutput z\nlaunch z\nshower=PYTHIA8\nset nevents 100\nset iseed 3\n' > z.mg5
+mg5_aMC-2.9 z.mg5 > z.log 2>&1 || { tail z.log; exit 1; }
+n=$(gunzip -c z/Events/run_01/unweighted_events.lhe.gz | grep -c '<event>'); s=$(gunzip -c z/Events/run_01/tag_1_pythia8_events.hepmc.gz | grep -c '^E ')
+[[ $n == 100 && $s == 100 ]] || { echo "$n events generated, $s showered"; exit 1; }
+echo "$(grep -o 'VERSION 2[0-9.]*' z.log | head -1): mg5_aMC-2.9 FILE made 100 p p > e+ e- events, showered by PYTHIA8"'''
+
+["signal-weights"]
+set = "core"
+needs = ["main", "madgraph-3.7", "models"]
+made_from = ["installer/recipes/signal-weights/*"]
+# Two gluons into Z pairs through quark loops, on events of a quick process without a loop. The program holds one point against MadGraph's direct answer; the rate is
+# compared here with 1.63 pb from MadGraph's own loop events (20000, the same cards).
+check = '''printf 'import model %s\ngenerate g g > x0 > z z\noutput z\nlaunch z\nset nevents 4000\nset iseed 3\nset use_syst False\n' $TOOLS/models/models/HC_UFO__HiggsCharacterisation__HC_UFO_v4_1_zip > z.mg5
+printf 'set %s\n' 'mass 5000000 170' 'decay 5000000 60' 'mass 23 91.188' 'sminputs 1 132.507' 'fixed_ren_scale True' 'fixed_fac_scale True' 'scale 91.188' 'dsqrt_q2fact1 91.188' 'dsqrt_q2fact2 91.188' >> z.mg5
+mg5_aMC z.mg5 > z.log 2>&1 || { tail z.log; exit 1; }
+printf 'events = "z/Events/run_01/unweighted_events.lhe.gz"\noutput = "w.lhe.gz"\nmodel = "loop_sm"\nprocess = "g g > z z"\nloop = true\nstate = 25\n' > w.toml
+printf 'light = [125.0, 0.006382339]\nmasses = [400]\nwidths = [0.1]\n' >> w.toml
+signal-weights w.toml > w.log 2>&1 || { tail -4 z.log w.log; exit 1; }
+python3 -c "import json; x, e, _ = json.load(open('w.lhe.gz.json'))['rate_error_effective_events']['SM']
+print(f'signal-weights: two gluons into Z pairs through loops {x:.2f} +- {e:.2f} pb on events without a loop, MadGraph alone 1.63'); assert abs(x-1.63) < 4*e < .3"'''
+page = ["Generate", """signal-weights FILE.toml               a wide or interfering new state of any mass, width and sign on ONE event sample, loops included: background, signal and interference
+                                        as weights of each event, ready for the shower and Rivet. Without a file it prints an example with its explanation"""]
+
+[loops]
+set = "core"
+needs = ["build"]
+files = ["src/collier-1.2.9.tar.gz", "src/ninja-1.2.1.tar.gz", "src/OneLOop-3.6.tgz"]
+
+[mathematica]
+set = "default"
+only_if = "$SRC/find-wolfram"
+otherwise = "Mathematica with FeynRules, SARAH, FeynArts, FeynCalc (no kernel answers here: use a ready model, FORM or SymPy)"
+files = ["src/feynrules-fr-2.3.49-github.tar.gz", "src/SARAH-4.15.4.tar.gz", "src/FeynArts-3.12.tar.gz", "src/feyncalc-1ee480093293.tar.gz"]
+made_from = ["installer/recipes/mathematica/*"]
+check = '''
+version=$(timeout 60 wolframscript -code '$VersionNumber' </dev/null | tail -1); [[ $version =~ ^[0-9]+\. ]]
+cp "$TOOLS/mathematica/check.wl" .; timeout 900 wolframscript -file check.wl </dev/null > check.log 2>&1 || { tail check.log; exit 1; }
+[[ $(grep -c '= Vertex(' sm_from_lagrangian/vertices.py) == 57 ]] || { tail check.log; exit 1; }
+echo "Mathematica $version; FeynRules turns the Lagrangian of the Standard Model into a model with its 57 vertices"'''
+page = ["Theory", """wolframscript -file X.wl                Mathematica, one kernel at a time. First line of X.wl: Get[Environment["TOOLS"] <> "/mathematica/init.m"]; then << FeynRules`
+                                        (Lagrangian to model folder: LoadModel["mine.fr"]; WriteUFO[L, Output -> "mine"]; examples in $TOOLS/mathematica/FeynRules-*/Models),
+                                        << SARAH` (spectra and running couplings of new models), << FeynArts`, << FeynCalc` (diagrams, algebra)"""]
+# Lot chain
+
+[combine]
+set = "default"
+files = ["images/combine/*"]
+made_from = ["installer/recipes/unpack-image", "installer/recipes/in-image"]
+# The tool's own documentation gives 2.3281 for this card (part3/commonstatsmethods).
+check = """combine -M AsymptoticLimits "$(dirname "$(command -v combine)")/../combine/example.txt" > out 2>&1 || { tail -5 out; exit 1; }
+grep -oE 'v[0-9.]+' out | head -1; grep -E '^Expected 50.0%: r < 2.3[23]' out"""
+page = ["Statistics and fits", """combine -M METHOD CARD.txt              Combine 9.2.1 of CMS: limits and fits from a data card; also text2workspace.py, combineCards.py, in-image combine CMD"""]
+[simpleanalysis]
+set = "default"
+files = ["images/simpleanalysis/*"]
+made_from = ["installer/recipes/unpack-image", "installer/recipes/in-image", "installer/recipes/simpleanalysis-event.hepmc", "installer/recipes/searches.tsv"]
+# The event, mT2 and the region it must fall into are explained in recipes/simpleanalysis.sh.
+check = """simpleAnalysis -l > list 2>&1 || { tail -5 list; exit 1; }
+simpleAnalysis -a EwkTwoLeptonZeroJet2018 -n "$(dirname "$(command -v simpleAnalysis)")/../simpleanalysis/event.hepmc" > out 2>&1 || { tail -5 out; exit 1; }
+grep -q '^DF_0J_g,1,' EwkTwoLeptonZeroJet2018.txt
+in-image simpleanalysis python -c "import ROOT; f = ROOT.TFile.Open('EwkTwoLeptonZeroJet2018.root'); t = f.Get('ntuple'); t.GetEntry(0); m = t.L2MT2/1e3
+print('SimpleAnalysis, $(grep -cE '^ [A-Za-z0-9_]+$' list) analyses: mT2 of a hand-made event %.3f GeV, by formula 184.116' % m); exit(abs(m-184.1164) > 0.01)" 2> /dev/null"""
+page = ["Detector and selection", """simpleAnalysis -a NAME FILE.hepmc       ATLAS searches at truth level (-l lists them, -n also writes the variables of each event). FILE is HepMC2
+                                        with the parents of particles; from HepMC3 it reads nothing and still exits 0: compare the All row with your own
+                                        event count and weight sum (the All row holds the sum of weights and of their squares). Truth level has no
+                                        trigger, identification, isolation or b-tagging losses: two leptons give 1.4 to 1.8 times the published yields. detected puts them in.
+                                        Invisible are neutrinos and 1000022, behind detected also 1000039, sneutrinos and heavier neutralinos. Any other code (18, 52,
+                                        9000006 ...) turns into jets or is lost: rename it to 1000022 in the event file.
+                                        ttbarMET0L2018 (2004.14060) never applies its tau veto, because nothing sets the flag it asks for (ATLAS loses 9 to 12% there).
+                                        EwkThreeLepton2016 (1803.02762) gave 0 in slepa to slepe for every signal; it is mended here and gives the paper's yields in slepb to slepe.
+                                        EwkMultiBjets2021 (2401.14922) gave 0 in its low-mass regions; mended too, but it holds no trigger, and in these the paper asks for its b-jet triggers.
+                                        ThreeBjets_NN_2020 (2211.08028) keeps leptons beside a jet and medium electrons that are not isolated; the paper drops the first within
+                                        0.4 and asks for tight, isolated ones. Two regions have other cuts than the paper's tables: Gtt 0L-M2 asks for 9 jets
+                                        (paper: 10), Gtt 1L-C for 180 GeV in mTb_min and 30 GeV in MJSum_rc_r08pt10 (paper: 120 and none). Cut on the table that -n writes. Behind
+                                        detected, with the paper's cuts, it keeps of gluinos of 1.4 to 2.8 TeV that decay to b quarks 0.9 to 1.3 times what ATLAS keeps (up to 1.45 where
+                                        the neutralino is only 800 GeV lighter), and of 2 to 2.4 TeV to top quarks 0.9 to 1.2 times, with the paper's leptons 0.7 to 1.0, if an event that loses
+                                        its lepton this way counts neither with nor without one, as ATLAS's cut table suggests (recastrun.md). StopTwoLepton2018 (2102.01444) keeps
+                                        behind detected 1.23 to 1.28 times what ATLAS keeps. Not in detected is its trigger (0.90, printed in its cut tables), and only with --event
+                                        in it are the events lost to a third loose lepton from a b or c hadron (0.97); with both it is 1.07 to 1.12"""]
+# The published share of objects passes each working point, for ATLAS, for CMS and for a point given by hand. With --raw (objects as generated) the same test must fail.
+[detected]
+set = "default"
+needs = ["detector", "simpleanalysis", "rivet"]
+made_from = ["installer/recipes/detected/*", "installer/recipes/compared.tsv"]
+check = '''
+slimMaker --input-files $TOOLS/simpleanalysis/event.hepmc -o slim.root > log 2>&1 && detected slim.root det.root >> log 2>&1 || { tail -3 log; exit 1; }
+in-env detector python $TOOLS/detected/check.py
+# The three-lepton routine that the installation mends, behind detected: charginos and neutralinos of 725 GeV through sleptons of 425 GeV to a neutralino of 125 GeV.
+cat > s.cc <<'END'
+#include "Pythia8/Pythia.h"
+#include "Pythia8Plugins/HepMC3.h"
+int main(int, char** a) {
+  Pythia8::Pythia p; p.readFile(a[1]); if (!p.init()) return 1; Pythia8::Pythia8ToHepMC out(a[2], Pythia8::Pythia8ToHepMC::ascii2);
+  for (int i = 0, n = p.mode("Main:numberOfEvents"); i < n; ) if (p.next()) { out.writeNextEvent(p); ++i; }
+}
+END
+{ printf 'BLOCK MODSEL\n 1 0\nBLOCK MINPAR\n 3 10.\nBLOCK HMIX\n 1 3000.\n 2 10.\nBLOCK MASS\n 25 125.\n 1000022 125.\n 1000023 725.\n 1000024 725.\n'; for i in 1 2 3 4 5 6; do echo " 100000$i 4500."; echo " 10000$((10 + i)) 425."; done
+  printf 'BLOCK NMIX\n'; for i in 1 2 3 4; do echo " $i $i 1."; done; printf 'BLOCK UMIX\n 1 1 1.\n 2 2 1.\nBLOCK VMIX\n 1 1 1.\n 2 2 1.\n'
+  for l in 11 12 13 14 15 16; do printf 'DECAY 10000%s 1.\n 1. 2 1000022 %s\n' $l $l; done; printf 'DECAY 1000024 1.\n'; for l in 11 13 15; do echo " .1667 2 -10000$l $((l + 1))"; echo " .1667 2 10000$((l + 1)) -$l"; done
+  printf 'DECAY 1000023 1.\n'; for l in 11 12 13 14 15 16; do echo " .0833 2 10000$l -$l"; echo " .0833 2 -10000$l $l"; done; } > s.slha
+printf 'Beams:eCM = 13000\nSUSY:qqbar2chi+-chi0 = on\nSUSY:idA = 1000024\nSUSY:idB = 1000023\nSLHA:file = s.slha\nMain:numberOfEvents = 6000\nNext:numberCount = 0\nRandom:setSeed = on\nRandom:seed = 11\n' > s.cmnd
+in-env rivet bash -c 'g++ -O1 s.cc -I$CONDA_PREFIX/include -L$CONDA_PREFIX/lib -Wl,-rpath,$CONDA_PREFIX/lib -lpythia8 -lHepMC3 -o gen && ./gen s.cmnd s.hepmc' > s.log 2>&1 || { tail s.log; exit 1; }
+slimMaker --input-files s.hepmc -o s.root > log 2>&1 && detected s.root d.root >> log 2>&1 && simpleAnalysis -a EwkThreeLepton2016 d.root >> log 2>&1 || { tail -3 log; exit 1; }
+python3 -c '
+n = {r[0]: float(r[1]) for r in (l.split(",") for l in open("EwkThreeLepton2016.txt")) if r[1:] and r[0] != "SR"}
+paper = {k: 6000*x for k, x in dict(slepb=.00285, slepc=.00717, slepd=.01565, slepe=.0931).items()}  # acceptance times efficiency of ATLAS 1803.02762
+print("Three leptons, regions", *paper, "events", *(int(n[k]) for k in paper), "ATLAS", *(round(x) for x in paper.values()))
+assert all(abs(n[k] - x) < .15*x + 3*x**.5 for k, x in paper.items())''''
+page = ["Detector and selection", """detected SLIM.root OUT.root             gives generated jets, leptons and photons the published efficiencies and resolutions of ATLAS (--experiment CMS), before any selection.
+                                        First slimMaker --input-files FILE.hepmc -o SLIM.root. simpleAnalysis -a NAME OUT.root then reads the result, and so can a
+                                        selection of your own. --btag NAME=b,c,light sets the paper's working point; --dl1, in Step dl1=True, belongs to ATLAS data of 2015 and 2016 alone (up to 36/fb) and to a paper that names DL1 without r; -h lists sources and what is not in it (recastrun.md).
+                                        A lepton carries a word for every working point it passes, for CMS too (-h): ask for the words of the paper. At the end stands which share
+                                        passes each; what a search publishes on its own leptons beats the tables: --electron, --muon, as a number or against pT and angle. Beside
+                                        printed cut tables of CMS: one lepton 1.05 to 1.09 (1912.08887), two 0.93 to 1.04 (1711.00752), two of one charge 1.01 to 1.06 (1704.07323).
+                                        jet_score orders the jets by tag, untagged ones too: take it wherever a paper takes the most b-like jets or ranks by the tagger, never the momentum.
+                                        --event FILE.hepmc adds isolated tracks (track_pt, track_id, track_isolated) and gives leptons from b and c hadrons their words: take it wherever a paper vetoes a track or a further lepton.
+                                        A program or a detector card of your own writes none of these efficiencies: leave leptons, photons and tags there without one and make this call, in plain python3:
+                                            import os, sys; sys.path.append(os.environ["TOOLS"] + "/detected"); from detected import Step, delphes
+                                            step = Step("CMS")                                    # "ATLAS"; with the points of the paper: btag=["M=.68,.12,.011"], muon=".40@20,.70@60"; dl1=True
+                                            for event in delphes("out.root"):                     # a Delphes file, or three lists of your own: help(Step)
+                                                jets, leptons, tracks = step(*event)              # pt, eta, phi of each; jet.score, jet.passes and lepton.passes hold names
+                                                veto = any({"veto", "iso_mini"} <= l.passes for l in leptons) or any(t.isolated for t in tracks); b = [j for j in jets if "M" in j.passes]
+                                        Gluinos to top quarks through a Delphes card and these lines: the vetoes on muons, muon tracks, electrons, electron tracks and hadron tracks keep 0.64, 0.98,
+                                        0.61, 0.97, 0.95 of the events (printed in 1704.07781: 0.63, 0.98, 0.64, 0.97, 0.95).
+                                        ATLAS finds only 0.72 of the hadronic taus with the right number of tracks, and its working points (85, 75, 60%) hold for these. detected takes both;
+                                        in a selection or a card of your own, multiply. A search for two staus (1911.06660) then keeps 0.9 of the published yield, without it 1.8 times.
+                                        The trigger is not: multiply by it. Pairs above 25 and 20 GeV keep 0.90 at ATLAS with triggers on two leptons only (cut tables of
+                                        2102.01444; own estimate: two of one kind 0.95, an electron with a muon 0.85), above 0.95 with an electron and 0.90 for two muons if
+                                        triggers on one lepton are used too (2103.11684)"""]
+[smodels]
+set = "default"
+files = ["data/smodels-official321.pcl"]
+bin = "runSModelS.py smodelsTools.py"
+# Published: ATLAS-SUSY-2018-32, HEPData ins1750597, table "xsec upper limits 1": 124.13 fb at (300, 50) GeV and 67.25 fb at (400, 100) GeV,
+# both points of its grid, where the database must give the published number itself.
+check = """in-env smodels python -c '
+import os, smodels
+from smodels.experiment.databaseObj import Database
+from smodels.base.physicsUnits import fb, GeV
+er = Database(os.environ["SMODELS_DATABASE"]).getExpResults(analysisIDs=["ATLAS-SUSY-2018-32"], dataTypes=["upperLimit"])[0]
+ul = [er.getUpperLimitFor(txname="TChiWW", mass=[[m*GeV, n*GeV]]*2).asNumber(fb) for m, n in ((300, 50), (400, 100))]
+print("SModelS", smodels.installation.version(), "with its database: chargino-pair limits", *ul, "fb, published 124.13 67.25")
+assert ul == [124.13, 67.25]' > ul.txt 2> /dev/null || exit 1
+# The page's command, with the PARAM.ini the page describes, on SModelS's own example: no download, a decomposition and results.
+T=$(dirname "$(command -v in-env)")/..
+sed "s|^path *=.*|path = $T/smodels/database/official321.pcl|" $T/smodels/smodels/etc/parameters_default.ini > p.ini
+runSModelS.py -p p.ini -f $T/smodels/smodels/inputFiles/slha/gluino_squarks.slha -o out > s.log 2>&1 || { tail -3 s.log; exit 1; }
+grep -q "Database version: 3.2.1" out/*.smodels && grep -q "^Decomposition output status: 1" out/*.smodels || { grep -i status out/*.smodels s.log | tail -3; exit 1; }
+echo "$(cat ul.txt); runSModelS.py on its example: $(grep -o 'ATLAS analysis with highest.*' out/*.smodels)""""
+page = ["Statistics and fits", """runSModelS.py -p PARAM.ini -f FILE.slha   SModelS 3.2.1: one model point against many published limits. PARAM.ini: a copy of
+                                        $TOOLS/smodels/smodels/etc/parameters_default.ini with path = {TOOLS}/smodels/database/official321.pcl (official is a download)"""]
+[integrals]
+set = "default"
+# The massless one-loop bubble in d = 4 - 2 eps, without its Gamma(eps), is 1/eps + 2 - EulerGamma - log(-s - i0) + O(eps): exact.
+check = """in-env integrals python - > out 2>&1 <<'END' || { tail -5 out; exit 1; }
+import cmath, math, subprocess, pySecDec as psd
+from pySecDec.integral_interface import DistevalLibrary
+li = psd.loop_integral.LoopIntegralFromPropagators(loop_momenta=["k"], external_momenta=["p"], propagators=["k**2", "(k+p)**2"], replacement_rules=[("p*p", "s")])
+psd.loop_integral.loop_package(name="bubble", loop_integral=li, real_parameters=["s"], requested_orders=[0], decomposition_method="geometric")
+subprocess.run(["make", "-C", "bubble", "disteval", "-j4"], check=True, capture_output=True)
+lib, euler = DistevalLibrary("bubble/disteval/bubble.json"), 0.5772156649015329
+got = [lib(parameters={"s": s}, epsrel=1e-10, format="json")["sums"]["bubble"][(0,)][0] for s in (-1.0, 4.0)]
+want = [2 - euler, 2 - euler - math.log(4) + 1j*math.pi]
+print(f"pySecDec {psd.__version__}: massless bubble, finite part at s = -1 and 4: {got[0].real:.10f}, {got[1]:.10f}; exact {want[0]:.10f}, {want[1]:.10f}")
+assert all(abs(g - w) < 1e-8 for g, w in zip(got, want))
+END
+tail -1 out"""
+page = ["Theory", """in-env integrals python                 pySecDec 1.6.6: Feynman integrals numerically, by sector decomposition. loop_package writes a C++ package;
+                                        make -C NAME disteval -j$CPUS builds it (seconds for one loop)"""]
+[diagrams]
+set = "default"
+files = ["src/crates/*", "src/feyngraph-*"]
+# g g > g g g at tree level has 25 diagrams (textbook); g g > g g at two loops in the Standard Model, Feynman gauge, 88366 (FeynGraph's own readme).
+check = """in-env diagrams python -c '
+import feyngraph as fg
+n = len(fg.generate_diagrams(["g", "g"], ["g", "g", "g"], 0)), len(fg.generate_diagrams(["g", "g"], ["g", "g"], 2))
+print("FeynGraph 0.1.0b6: diagrams of g g > g g g (tree) and g g > g g (two loops):", *n, "- known 25 88366")
+assert n == (25, 88366)'"""
+page = ["Theory", """in-env diagrams python                  FeynGraph 0.1.0b6: the Feynman diagrams of a process at any loop order (import feyngraph). Standard Model built in;
+                                        another model: feyngraph.Model.from_ufo(FOLDER)"""]
+[pyhf]
+set = "default"
+needs = ["main"]
+files = ["data/likelihoods/HEPData-ins1748602-workspaces.tar.gz"]
+made_from = ["installer/recipes/searches.tsv"]
+# The background fit of the publication: control regions only, then the background expected in the signal regions. HEPData ins1748602,
+# Table6_paper_RegionsAB, "Fitted SM bkg events", printed to one decimal place. A plain solution of the same fit for region B gives the same 3.30.
+check = """python3 - "$(dirname "$(command -v in-env)")/../pyhf/example" <<'END'
+import json, sys, numpy as np, pyhf
+found = []
+for region in ("RegionA", "RegionB"):
+    ws = pyhf.Workspace(json.load(open(f"{sys.argv[1]}/{region}/BkgOnly.json")))
+    cr = ws.prune(channels=[c for c in ws.channels if not c.startswith("CR")]); m = cr.model(poi_name=None)
+    fit = pyhf.infer.mle.fit(cr.data(m), m)
+    sr = ws.prune(channels=[c for c in ws.channels if not c.startswith(("CR", "SR"))]); M = sr.model(poi_name=None)
+    p = np.array(M.config.suggested_init(), dtype=float)
+    for n in M.config.par_order:
+        if n in m.config.par_order: p[M.config.par_slice(n)] = fit[m.config.par_slice(n)]
+    y = M.expected_actualdata(p)
+    found += [float(x) for c in M.config.channels if c.startswith("SR") for x in y[M.config.channel_slices[c]]]
+print("pyhf", pyhf.__version__, "background fit of a published likelihood:", " ".join(f"{x:.2f}" for x in found), "(published 8.4 5.7 3.0 3.3)")
+sys.exit([round(x, 1) for x in found] != [8.4, 5.7, 3.0, 3.3])
+END"""
+page = ["Statistics and fits", """python3: import pyhf                    pyhf 0.7.6, numpy backend (no jax). A published full likelihood to start from: $TOOLS/pyhf/example (README inside)"""]
+# The chain from a model point to a limit. Joined with [detector] and MadGraph's Pythia shower, it gave CLs 0.050 (session) and 0.044 (recorded
+# run) for sleptons at (250, 240) GeV, on the published observed exclusion line of ATLAS-SUSY-2018-16 (HEPData ins1767649, Figure 16a).
+[mapyde]
+set = "default"
+needs = ["main", "madgraph-3.7", "detector", "simpleanalysis", "pdf"]
+made_from = ["installer/recipes/mapyde-start.py", "installer/recipes/searches.tsv", "installer/recipes/cards/electrons.sh", "installer/recipes/cards/jets.sh", "installer/recipes/cards/invisible.py"]
+# One stage on the event of [simpleanalysis]: its version alone does not show whether the start program reaches the tools.
+check = '''mkdir -p output/madgraph; gzip -c $TOOLS/simpleanalysis/event.hepmc > output/madgraph/e.hepmc.gz
+sed 's/"EwkCompressed2018"/"EwkTwoLeptonZeroJet2018"/; s/^input = ""/input = "hepmc"/' $TOOLS/main/share/mapyde/templates/sleptons.toml > x.toml
+mapyde run simpleanalysis x.toml > log 2>&1 && grep -q '^DF_0J_g,1,' output/EwkTwoLeptonZeroJet2018.txt || { tail -3 log; exit 1; }
+# MadGraph must use the parton densities that the file orders. It once took 260000 for 247000, and this rate came out 12% too high.
+printf '[base]\noutput = "z"\n[madgraph]\ncores = 1\nparams = "SleptonBino"\n[madgraph.masses]\nMSLEP = 150\nMN1 = 100\n[madgraph.run]\nnevents = 1000\nseed = 3\n[madgraph.run.options]\nlhaid = 247000\n' > z.toml
+printf '[madgraph.proc]\nname = "pair"\ncard = false\ncontents = """import model MSSM_SLHA2\ngenerate p p > el- el+\n%s%s%soutput -f\n"""\n[pythia]\nskip = true\n' "add process p p > "{er-\ er+,mul-\ mul+,mur-\ mur+}$'\n' >> z.toml
+mapyde run madgraph z.toml > z.log 2>&1 && [[ $(gunzip -c z/madgraph/PROC_madgraph/Events/run_01/unweighted_events.lhe.gz | grep -c '247000.*= *lhaid') == 1 ]] || { echo 'MadGraph did not take the parton densities that the file orders'; tail -3 z.log; exit 1; }
+awk '/Cross-section :/ {x = $3} END {print "sleptons of 150 GeV:", x, "pb, by MadGraph alone 0.1320"; exit !(x > .1295 && x < .1345)}' z.log || exit 1
+mapyde --version'''
+page = ["Detector and selection", """mapyde run all FILE.toml                from a model point to a limit (MadGraph, Pythia, Delphes, SimpleAnalysis, pyhf). Copy a template from $TOOLS/main/share/mapyde/templates;
+                                        write [madgraph] cores = $CPUS and [pyhf] gpu-options = "-c -B numpy". 50000 events: about 20 min on 8 cores. SimpleAnalysis needs its own Delphes cards.
+                                        MadGraph 3.7.0 runs, whatever version the file names. A setting that would have no effect stops the run.
+                                        They measure a hard electron with the calorimeter, like those in $TOOLS/cards/delphes: of slepton pairs (400 and 200 GeV) 62% have two
+                                        leptons with delphes_card_ATLAS.tcl and 66% with the card in the templates, 63% at ATLAS (as mapyde ships them: 60 and 64%). A photon at
+                                        its place still replaces 1 in 28 and 1 in 15 electrons of 200 to 500 GeV. Of the b jets they
+                                        tag a tenth too few at 100 GeV and a third too few near 1 TeV: where b jets count, give your copy the published rates with tag-card.py (Delphes above)
+mapyde run madgraph FILE.toml           one stage alone, then mapyde run delphes FILE.toml: events of one process from a model in MadGraph, showered and matched, for a selection of your own.
+                                        Every card, log and event file stays below OUTPUT, a mistyped line stops the run, and both stages use all processors ($CPUS).
+                                        Copy $TOOLS/main/share/mapyde/cards and name the copy in [base] as cards_path, its folders as param_path, run_path and pythia_path. Put a card of
+                                        $TOOLS/cards/delphes into its delphes folder: its own have the same jets and missing momentum, but the leptons that SimpleAnalysis selects from. An older card with jets of radius 0.6 needs two repairs at once (detector.md). The process goes under [madgraph.proc] contents with card = false, lines of the run card under
+                                        [madgraph.run.options], lines for Pythia under [pythia] additional_opts; card = "pythia8_card_MLM.dat" there matches jets (with ickkw = 1 and xqcut). As shipped it sets JetMatching:exclusive = 0 and nJetMax = 1, which counts hard
+                                        radiation twice (a two-parton sample: 1.35 times the matched rate): set exclusive = 2 and nJetMax to the sample's highest number.
+                                        A model other than the MSSM needs its own parameter card. time_of_flight = 0 gives lifetimes. The rate after the matching stands in
+                                        OUTPUT/logs/docker_mgpy.log alone, and every event carries the one before it as weight. Events of your own enter the detector step as the only
+                                        HepMC file, gzipped, below OUTPUT/madgraph"""]
+# --- lot generator (IN4): showers, FORM ---
+# The same Pythia 8 as in the tools rivet and detector, which conda-forge builds against it. It is a tool of its own so that MadGraph's shower
+# does not hang on the success of those two.
+[pythia]
+set = "core"
+needs = ["build"]
+check = """in-env pythia python -c 'import fastjet_cxx as fastjet, pythia8; p = pythia8.Pythia("", False); [p.readString(s) for s in ("Print:quiet = on", "WeakSingleBoson:ffbar2gmZ = on", \
+"23:onMode = off", "23:onIfAny = 11", "PhaseSpace:mHatMin = 60", "PhaseSpace:mHatMax = 120", "Beams:eCM = 13000", "Random:setSeed = on")]; p.init(); \
+n = sum(p.next() for i in range(1000)); s = p.infoPython().sigmaGen()*1e9; print(f"Pythia {p.parm("Pythia:versionNumber")}: {n} showered Z to ee events, {s:.0f} pb"); assert n > 990 and 1300 < s < 1900; \
+two = [fastjet.PseudoJet(30, 0, 0, 30), fastjet.PseudoJet(0, 30, 0, 30)]; assert len(fastjet.ClusterSequence(two, fastjet.JetDefinition(fastjet.antikt_algorithm, .4)).inclusive_jets(20)) == 2' > py.txt || { cat py.txt; exit 1; }
+# The C++ line of the page, as written there.
+printf '#include "Pythia8/Pythia.h"\nint main() { Pythia8::Pythia p("", false); p.readString("Print:quiet = on"); p.readString("WeakSingleBoson:ffbar2gmZ = on");\n p.readString("PhaseSpace:mHatMin = 60"); p.init(); int n = 0; for (int i = 0; i < 100; ++i) n += p.next(); std::cout << n << std::endl; }\n' > main.cc
+in-env build in-env pythia bash -c '$CXX main.cc $(pythia8-config --cxxflags --libs) -o main' > cc.log 2>&1 || { tail -3 cc.log; exit 1; }
+[[ $(in-env pythia ./main | tail -1) == 100 ]] || { echo "the C++ program of the page made no events"; exit 1; }
+echo "$(cat py.txt); C++ as on the page: 100 events""""
+page = ["Generate", """in-env pythia python                    Pythia 8.312 (import pythia8; its run information is p.infoPython(), not p.info), hidden-valley showers included. Jets in the same program: import fastjet_cxx as fastjet.
+                                        C++: in-env build in-env pythia bash -c '$CXX main.cc $(pythia8-config --cxxflags --libs) -o main', then in-env pythia ./main"""]
+[form]
+set = "core"
+needs = ["build"]
+files = ["src/form-4.3.1.tar.gz"]
+bin = "form tform"
+# The trace of four gamma matrices in four dimensions is exactly 4 (p.q r.s - p.r q.s + p.s q.r); tform, on two threads, must give it.
+check = """printf 'Vectors p,q,r,s;\\nLocal F = g_(1,p,q,r,s);\\ntrace4,1;\\nPrint;\\n.end\\n' > t.frm; tform -w2 t.frm | tr -d ' \\n' | grep -F 'F=4*p.q*r.s-4*p.r*q.s+4*p.s*q.r;' > /dev/null
+echo "$(form -v | grep -o 'FORM [0-9.]*'): trace of four gamma matrices, exact""""
+page = ["Theory", """form FILE.frm, tform -wN FILE.frm       FORM 4.3.1: traces of gamma matrices and large symbolic expressions; tform on N threads"""]
+# Showers events of MadGraph a second time, for the difference between two showers. It needs the PDF sets CT14lo and CT14nlo.
+[herwig]
+set = "default"
+needs = ["pdf", "madgraph-3.7"]  # it refuses to start without CT14lo; its check showers MadGraph's events
+made_from = ["installer/lhe-order"]
+# The route of the page: LHE.in with MadGraph's events and a PDF set that is here, 200 Drell-Yan events in about a minute.
+check = '''printf 'set automatic_html_opening False\ngenerate p p > e+ e-\noutput dy\nlaunch dy\nset nevents 200\nset iseed 1\n' > dy.mg5
+mg5_aMC dy.mg5 > mg.log 2>&1 && gunzip -c dy/Events/run_01/unweighted_events.lhe.gz > dy.lhe || { tail mg.log; exit 1; }
+in-env herwig bash -c 'sed -e "s|NAME_OF_FILE|dy.lhe|" -e "s|NAME_OF_PDF|CT14lo|" "$(herwig-config --datadir)/LHE.in" > LHE.in && Herwig read LHE.in && Herwig run LHE.run -N 200 -s 1' > h.log 2>&1 || { tail h.log; exit 1; }
+grep -E '^Total: +200 +200 ' LHE-S1.out > /dev/null || { tail -3 LHE-S1.out; exit 1; }
+{ lhe-order dy.lhe 2>&1 || true; } | grep '^No event says at which pT' > /dev/null || { echo 'lhe-order does not start'; exit 1; }
+echo 'Herwig 7.3.0: 200 Drell-Yan events of MadGraph showered through LHE.in with CT14lo''''
+bin = "Herwig"
+page = ["Generate", """Herwig read FILE.in; Herwig run FILE.run -N 1000   Herwig 7.3.0, a second shower for LHE files. Start from LHE.in in $(in-env herwig herwig-config --datadir);
+                                        set its file name and a PDF set that is here (PDFName)
+lhe-order EVENTS.lhe.gz PARTS           first, if you join multi-jet events of MadGraph (ickkw = 1) to Herwig with LHE-MGMerging.in: Herwig joins them rightly only in this order"""]
+# recasting: IN5, IN9
+[detector]
+set = "default"
+files = ["src/delphes-28658365abeb.tar.gz"]
+bin = "root DelphesHepMC2 DelphesHepMC3 DelphesPythia8 DelphesLHEF DelphesROOT"
+check = '''
+printf 'Beams:eCM = 13000\nWeakSingleBoson:ffbar2gmZ = on\n23:onMode = off\n23:onIfAny = 13\nPhaseSpace:mHatMin = 60\nMain:numberOfEvents = 400\nNext:numberCount = 0\n' > z.cmnd
+# The page's command, DelphesHepMC3 CARD OUT.root IN.hepmc, on events that Pythia of the same environment writes.
+printf '#include "Pythia8/Pythia.h"\n#include "Pythia8Plugins/HepMC3.h"\nint main() { Pythia8::Pythia p; p.readFile("z.cmnd"); p.init(); Pythia8::Pythia8ToHepMC out("z.hepmc");\n for (int i = 0; i < 400; ) if (p.next()) { out.writeNextEvent(p); ++i; } }\n' > z.cc
+in-env detector bash -c 'g++ -O1 z.cc -I$CONDA_PREFIX/include -L$CONDA_PREFIX/lib -Wl,-rpath,$CONDA_PREFIX/lib -lpythia8 -lHepMC3 -o z && ./z > z.log && DelphesHepMC3 $CONDA_PREFIX/cards/delphes_card_CMS.tcl z.root z.hepmc' > d.log 2>&1 || { tail d.log; exit 1; }
+in-env detector python -c '
+import ROOT; ROOT.gSystem.Load("libDelphes"); f = ROOT.TFile("z.root"); t = f.Get("Delphes"); m = []
+for e in t:
+    if e.Muon.GetEntries() == 2: m.append((e.Muon[0].P4() + e.Muon[1].P4()).M())
+m.sort(); z = m[len(m)//2]; assert len(m) > 60 and 89.5 < z < 92, (len(m), z)
+# Delphes reads every card, and from each its seed: its own, one set in front of it, and one in the place of its own. One card, a test of Delphes for CLD,
+# calls a file that its source lacks too.
+import glob, os, re, shutil; shutil.copytree(os.environ["CONDA_PREFIX"] + "/cards", "cards"); names = sorted(set(glob.glob("cards/*.tcl")) - {"cards/validation_delphes_card_CLD.tcl"})
+for name in names:
+    print(name, flush=True); card = open(name).read(); seeds = []
+    for text in (card, "set RandomSeed 7\n" + card, re.sub("(?m)^set RandomSeed .*", "set RandomSeed 7", card)):
+        open("cards/s.tcl", "w").write(text); reader = ROOT.ExRootConfReader(); reader.ReadFile("cards/s.tcl"); seeds.append(reader.GetInt("::RandomSeed", 0))
+    assert seeds[0] in (1, 123) and seeds[1:] == [7, 7], "the seeds 1, 7, 7 come out of %s as %s" % (name, seeds)
+print("Delphes 3.5.1, ROOT", ROOT.gROOT.GetVersion(), "Z to two muons in the CMS card: median mass %.1f GeV; %d cards can be read and keep a seed set in front" % (z, len(names)))'
+'''
+page = ["Detector and selection", """DelphesHepMC3 CARD OUT.root IN.hepmc    Delphes 3.5.1 (also DelphesHepMC2, DelphesPythia8, DelphesLHEF); cards in $TOOLS/detector/cards. For Run 2 and 3 take
+                                        those in $TOOLS/cards/delphes: jets of radius 0.4, hard electrons from the calorimeter. In both folders jets have the momentum of the true
+                                        jets (CMS: without neutrinos; ATLAS: without neutrinos and muons) within 1% from 30 GeV, and ATLAS's missing momentum
+                                        has the published scale and, in W decays above 100 GeV, width; the _PileUp cards and those as shipped do not. ATLAS's
+                                        jets hold no muon: a search that rebuilds a mass from b jets and adds it back takes it from Track. False missing
+                                        momentum is rarer than at ATLAS: above 40 GeV in 17 of 1000 Z decays to muons, there 34. All ATLAS and CMS cards in
+                                        both folders tag b, c and light jets at the published rates (77% point, medium point of DeepCSV); as Delphes ships
+                                        them, in the folder as_shipped, they find a third too few b jets near 1 TeV.
+                                        For the working point of a paper give its three numbers to your copy: in-env detector python $TOOLS/cards/tag-card.py CMS COPY.tcl NAME=b,c,light, with --dl1 for ATLAS data of 2015 and 2016 alone.
+                                        Never write a flat number into a card: the published 77% are 72% at 300 GeV, 54% at 750 GeV and 40% at 1.2 TeV. Neutralinos, sneutrinos,
+                                        the gravitino and dark matter (codes 51 to 60) are invisible in them. Any other new particle counts as visible energy, until
+                                        python3 $TOOLS/cards/invisible.py COPY.tcl CODE ... takes it out. What is born behind the tracker goes into the calorimeter here (RadiusMax,
+                                        HalfLengthMax); the cards as shipped and those of other programs lose it, and jets come out 3% low if K0S and Lambda decay in flight. Each card has "set RandomSeed 1": give parallel jobs different
+                                        numbers. ROOT 6.40 and RooUnfold: in-env detector python, in-env detector root"""]
+[rivet]
+set = "core"
+made_from = ["installer/recipes/searches.tsv", "installer/find-analysis", "installer/rivet-tables"]
+bin = "rivet rivet-build rivet-mkhtml rivet-cmphistos rivet-merge rivet-findid yodals yodadiff yodamerge yoda2yoda yodacnv contur contur-batch contur-plot contur-gridtool contur-mapmerge contur-extract-xs-bf"
+check = '''
+cat > z.cc <<'END'
+#include "Pythia8/Pythia.h"
+#include "Pythia8Plugins/HepMC3.h"
+int main(int, char** a) {
+  Pythia8::Pythia p; p.readFile(a[1]); if (!p.init()) return 1; Pythia8::Pythia8ToHepMC out(a[2]);
+  for (int i = 0, n = p.mode("Main:numberOfEvents"); i < n; ) if (p.next()) { out.writeNextEvent(p); ++i; }
+}
+END
+printf 'Beams:eCM = 13000\nWeakSingleBoson:ffbar2gmZ = on\n23:onMode = off\n23:onIfAny = 13\nPhaseSpace:mHatMin = 50\nMain:numberOfEvents = 2000\nNext:numberCount = 0\nRandom:setSeed = on\nRandom:seed = 7\n' > z.cmnd
+# Flags named directly: pythia8-config needs awk, which a recorded run does not have (it is a link into /etc).
+in-env rivet bash -c 'g++ -O1 z.cc -I$CONDA_PREFIX/include -L$CONDA_PREFIX/lib -Wl,-rpath,$CONDA_PREFIX/lib -lpythia8 -lHepMC3 -o z && ./z z.cmnd z.hepmc > z.log && rivet -q -a ATLAS_2019_I1768911 -o z.yoda z.hepmc' > r.log 2>&1 || { tail z.log r.log; exit 1; }
+# The same two published distributions (Z pT and phi* at 13 TeV), computed again from the same events without Rivet: prompt muons dressed with photons
+# not from hadron decays within dR 0.1, |eta| < 2.5, pT > 27 GeV, the opposite-charge pair closest to 91.2 GeV in 66-116 GeV.
+in-env rivet python -c '
+import math, rivet, yoda, pyHepMC3.pyHepMC3.HepMC3 as H
+ref, mc = yoda.read(rivet.findAnalysisRefFile("ATLAS_2019_I1768911.yoda.gz")), yoda.read("z.yoda")
+def decayed(p):
+    todo, seen = [p.production_vertex()], set()
+    while todo:
+        for q in todo.pop().particles_in():
+            if q.id() in seen: continue
+            seen.add(q.id())
+            if q.status() == 2 and abs(q.pid()) > 100: return True
+            if q.production_vertex(): todo.append(q.production_vertex())
+    return False
+eta = lambda m: math.asinh(m[2] / math.hypot(m[0], m[1]))
+phi = lambda m: math.atan2(m[1], m[0])
+dphi = lambda a, b: min(abs(phi(a) - phi(b)), 2 * math.pi - abs(phi(a) - phi(b)))
+mass = lambda a, b: math.sqrt(max(0, (a[3] + b[3])**2 - sum((a[i] + b[i])**2 for i in range(3))))
+f, e, pt, ps = H.ReaderAscii("z.hepmc"), H.GenEvent(), [], []
+while f.read_event(e) and not f.failed():
+    fs = [(p.pid(), [p.momentum().px(), p.momentum().py(), p.momentum().pz(), p.momentum().e()]) for p in e.particles()
+          if p.status() == 1 and p.pid() in (22, 13, -13) and not decayed(p)]
+    mu = [m + [-i // 13] for i, m in fs if i != 22]
+    for g in (m for i, m in fs if i == 22):
+        d = sorted((math.hypot(eta(g) - eta(m), dphi(g, m)), k) for k, m in enumerate(mu))
+        if d and d[0][0] < 0.1: mu[d[0][1]][:4] = [x + y for x, y in zip(mu[d[0][1]], g)]
+    mu = [m for m in mu if math.hypot(m[0], m[1]) > 27 and abs(eta(m)) < 2.5]
+    z = sorted((abs(mass(a, b) - 91.2), a, b) for a in mu for b in mu if a[4] < 0 < b[4] and 66 < mass(a, b) < 116)
+    if z:
+        a, b = z[0][1:]
+        pt.append(math.hypot(a[0] + b[0], a[1] + b[1]))
+        ps.append(math.tan((math.pi - dphi(a, b)) / 2) * math.sqrt(1 - math.tanh((eta(a) - eta(b)) / 2) ** 2))
+    e.clear()
+worst = 0
+for d, x in (("d27", pt), ("d28", ps)):
+    assert len(ref["/REF/ATLAS_2019_I1768911/%s-x01-y01" % d].bins()) > 10
+    for b in mc["/ATLAS_2019_I1768911/%s-x01-y01" % d].bins():
+        n = sum(b.xMin() <= v < b.xMax() for v in x) / len(x) / (b.xMax() - b.xMin())
+        worst = max(worst, abs(b.val() - n) / max(n, 1e-9))  # the file keeps 6 digits; one event more or less moves a bin by more than 1e-3
+assert len(pt) > 600 and worst < 1e-5, (len(pt), worst)
+print("Rivet %s = a computation without it on %d Z events (%.0e)" % (rivet.version(), len(pt), worst))' > rivet.txt
+# A search on fixed jets (ATLAS 2305.18037). From the missing momentum they stand at 0.9, 1.6 and -2.4: closest and farthest differ by 1.5, so all events belong
+# to the first of the nine regions. 100 events have a muon from a B decay inside a jet, which ATLAS keeps; 50 have an isolated electron, which it drops.
+in-env rivet python - > j.hepmc <<'END'
+from math import cos, pi, sin, sinh, sqrt
+from random import gauss, seed, uniform
+seed(1); print("HepMC::Version 2.06.09\nHepMC::IO_GenEvent-START_EVENT_LISTING")
+for e in range(150):
+    turn = uniform(-pi, pi); p = []
+    for pt, phi, eta in (750, 0.9, 0.4), (1979.7, -2.4, -0.3), (750, 1.6, 0.9):
+        for a, h in ((phi + turn + gauss(0, 0.05), eta + gauss(0, 0.05)) for _ in range(20)): p.append((211, pt / 20 * cos(a), pt / 20 * sin(a), pt / 20 * sinh(h)))
+    if e < 100: p[0] = (521, *p[0][1:])
+    else: p.append((11, 30 * cos(turn + 2.7), 30 * sin(turn + 2.7), 0))
+    p.append((12, -sum(x[1] for x in p), -sum(x[2] for x in p), 0))
+    print(f"E {e} -1 1000 0.118 0.0078 1 -1 {1 + (e < 100)} 1 2 0 1 1\nU GEV MM\nV -1 0 0 0 0 0 2 {len(p)} 0\nP 1 2212 0 0 6500 6500 0 4 0 0 -1 0\nP 2 2212 0 0 -6500 6500 0 4 0 0 -1 0")
+    line = lambda i, d, x, y, z, end: print(f"P {i} {d} {x} {y} {z} {sqrt(x * x + y * y + z * z)} 0", "2 0 0 -2 0" if end else "1 0 0 0 0")
+    for i, q in enumerate(p): line(i + 3, *q, q[0] == 521)
+    if e < 100: print("V -2 0 0 0 0 0 0 1 0"); line(len(p) + 3, -13, *p[0][1:], False)
+print("HepMC::IO_GenEvent-END_EVENT_LISTING")
+END
+rivet -q -x 1 -a ATLAS_2023_I2663256 -o j.yoda j.hepmc > j.log 2>&1 || { tail j.log; exit 1; }
+in-env rivet python -c '
+import yoda
+n = [round(b.numEntries()) for b in yoda.read("j.yoda")["/RAW/ATLAS_2023_I2663256/d01-x01-y08"].bins()]
+assert n[0] > 90 and sum(n) <= 100, "events in the nine regions of ATLAS 2305.18037: %s, not 100 in the first" % n
+print(open("rivet.txt").read().strip() + "; ATLAS 2305.18037 on fixed jets: %d of 100 events in their region" % n[0])' > r2.txt || exit 1; mv r2.txt rivet.txt
+# Contur on its own reference model point (TopColour Z prime of 5 TeV, cot theta_H 1.5, signal at 7, 8, 13 and 13.6 TeV): the CLs must be its reference.
+s=$(in-env rivet bash -c 'echo $CONTUR_DATA_PATH')/tests/sources
+for b in 7TeV 8TeV 13TeV 13_6TeV; do mkdir -p grid/$b; cp -r $s/myscan00/$b/0001 grid/$b/; done
+contur -s -q --whw --wbv --awz --nomultip --csv=c.csv --grid=grid --beams=all > c.log 2>&1 || { tail c.log; exit 1; }
+in-env rivet python -c '
+import csv, sys
+ref = [r for r in csv.DictReader(open(sys.argv[1])) if float(r["mZp"]) == 5000 and float(r["cotH"]) == 1.5][0]
+got = list(csv.DictReader(open("ANALYSIS/c.csv")))
+assert len(got) == 1 and all(abs(float(got[0][k]) - float(ref[k])) < 1e-6 for k in ("CLSMBG", "CLEXP", "CLHLEXP")), (got, ref)
+print(open("rivet.txt").read().strip() + "; Contur reference point: CLs %.4f, as its reference" % float(got[0]["CLSMBG"]))' $s/contur.csv > contur.txt || exit 1
+# The page's other two commands. contur OUT.yoda on the 13 TeV file of the same point: its grid mode on that file alone gives 0.48094085.
+[[ $(find-analysis Z pT 13) == *ATLAS_2019_I1768911* ]] || { echo "find-analysis does not find ATLAS_2019_I1768911"; exit 1; }
+mkdir one && (cd one && contur ../grid/13TeV/0001/runpoint_0001.yoda.gz > c.log 2>&1) || { tail one/c.log; exit 1; }
+grep -q "SMBG=0.480940" one/c.log || { grep -m1 "SMBG=" one/c.log; exit 1; }
+# This measurement is divided by its own sum: its tables do not follow the rate.
+rivet-tables ATLAS_2019_I1768911 z.hepmc > t.log 2>&1 && grep -qE "^d27-x01-y01 .* no +yes" t.log || { cat t.log; exit 1; }
+echo "$(cat contur.txt); find-analysis, rivet-tables and contur OUT.yoda as on the page"
+'''
+page = ["Detector and selection", """find-analysis WORDS                     published searches and measurements, the framework here that runs each (none: no routine here), paper, energy, luminosity
+find-analysis NUMBER OF A PAPER         also what its authors published themselves: code, efficiencies, cutflows, covariances, limits, each with its address
+                                        Both show how these routines did here against their papers with own events: ours / published, "off" with the reason and what does better.
+rivet -a NAME -o OUT.yoda IN.hepmc      Rivet 4.1: published measurements on generated events; rivet-build makes a new routine
+rivet-tables NAME IN.hepmc              which tables of a routine these events fill, which of them follow the rate, their published tables, what Contur does with them
+contur OUT.yoda                         Contur 3.1.5: a model against all measured distributions; signal events only; writes ANALYSIS/ here"""]
+[agentrivet]
+set = "default"
+needs = ["main", "rivet"]
+files = ["src/AgentRivet-0.2.0.tar.gz"]
+made_from = ["installer/recipes/agentrivet/*", "src/ravel/model.py", "src/ravel/papers.py"]
+check = "bash \"$(dirname \"$(command -v in-env)\")/../agentrivet/proof/check.sh\""
+page = ["Detector and selection", """agentrivet NUMBER FOLDER                AgentRivet 0.2.0 drafts the Rivet routine of an arXiv paper that has none, a measurement or a search, with your own model: an analyst, a coder,
+                                        two reviewers, the compiler. The routine of a search loses what the detector loses, and is held row by row against the authors' cut table on
+                                        events of their own signal. In the background: 15 to 30 min, a search about an hour. It hands over before your turn ends, and the same command goes on from there. /guides/rivet.md"""]
+[sfitter]
+set = "default"
+needs = ["main", "ml"]
+files = ["src/SFitterAgents-6072a79e0f13.tar.gz"]
+made_from = ["installer/recipes/sfitter/*"]
+check = "bash \"$(dirname \"$(command -v in-env)\")/../sfitter/proof/check.sh\""
+page = ["Statistics and fits", """sfitter run CARD.yaml                   SFitter 0.8: many measurements fitted together, profiled and marginalised; cards and data to start from in $TOOLS/sfitter/sfitter.
+                                        A full Higgs or top fit wants a graphics card. How to prepare one: $TOOLS/sfitter/agents, read skills/sf-reinterpret/SKILL.md first"""]
+[madanalysis5]
+set = "default"
+needs = ["main", "detector", "rivet"]
+made_from = ["installer/recipes/searches.tsv"]
+files = ["src/madanalysis5-*", "data/PAD/*", "data/PADForSFS/*"]
+check = '''
+cat > s.cc <<'END'
+#include "Pythia8/Pythia.h"
+#include "Pythia8Plugins/HepMC3.h"
+int main(int, char** a) {
+  Pythia8::Pythia p; p.readFile(a[1]); if (!p.init()) return 1; Pythia8::Pythia8ToHepMC out(a[2], Pythia8::Pythia8ToHepMC::ascii2);
+  for (int i = 0, n = p.mode("Main:numberOfEvents"); i < n; ) if (p.next()) { out.writeNextEvent(p); ++i; }
+}
+END
+# Pairs of selectrons and smuons (L and R) of 400 GeV, each decaying to a lepton and a neutralino of 200 GeV: the benchmark of ATLAS 1908.08215.
+{ printf 'BLOCK MODSEL\n 1 0\nBLOCK MASS\n 1000011 400.\n 2000011 400.\n 1000013 400.\n 2000013 400.\n 1000022 200.\nBLOCK SELMIX\n'; for i in 1 2 3 4 5 6; do echo " $i $i 1."; done
+  printf 'BLOCK NMIX\n'; for i in 1 2 3 4; do echo " $i $i 1."; done; printf 'BLOCK UMIX\n 1 1 1.\n 2 2 1.\nBLOCK VMIX\n 1 1 1.\n 2 2 1.\n'
+  for s in 1000011 2000011 1000013 2000013; do printf 'DECAY %s 1.\n 1. 2 1000022 %s\n' $s $((s % 100)); done; } > s.slha
+v=1000011,2000011,1000013,2000013
+printf "Beams:eCM = 13000\nSUSY:qqbar2sleptonantislepton = on\nSUSY:idVecA = $v\nSUSY:idVecB = $v\nSLHA:file = s.slha\nMain:numberOfEvents = 2000\nNext:numberCount = 0\nRandom:setSeed = on\nRandom:seed = 11\n" > s.cmnd
+in-env rivet bash -c 'g++ -O1 s.cc -I$CONDA_PREFIX/include -L$CONDA_PREFIX/lib -Wl,-rpath,$CONDA_PREFIX/lib -lpythia8 -lHepMC3 -o gen && ./gen s.cmnd s.hepmc' > s.log 2>&1 || { tail s.log; exit 1; }
+printf 'atlas_susy_2018_32 v1.2 on delphes_card_atlas_susy_2018_32.tcl\n' > card.dat
+printf "set main.recast = on\nset main.recast.global_likelihoods = off\nset main.recast.card_path = $PWD/card.dat\nimport $PWD/s.hepmc as s\nset s.xsection = 0.001\nsubmit $PWD/out\n" > r.ma5
+ma5 -R -f -s r.ma5 > m.log 2>&1 || { tail m.log; exit 1; }
+# ATLAS published 316 of 503 events with two opposite-sign leptons above 25 GeV, trigger included (the MadAnalysis 5 note: 322). The analysis
+# weights each event by a trigger efficiency of 0.85, so the sums of weights are compared, not the counts. The detector
+# simulation takes a new seed each time (0.583 to 0.602 in three runs), so the window is 0.04 and twice the statistical error of 2000 events.
+python3 -c '
+import re
+s = open("out/Output/SAF/s/atlas_susy_2018_32/Cutflows/SR_SF_0J_MT2_100_inf.saf").read()
+w = [float(x) for x in re.findall(r"\n(\S+) +\S+ +# sum of weights\n", s)]
+assert abs(w[1] / w[0] - 316 / 503) < 0.04 + 0.022, w[1] / w[0]
+print("MadAnalysis 5: ATLAS 1908.08215, selectrons and smuons of 400 GeV: %.3f of events with two leptons, ATLAS %.3f" % (w[1] / w[0], 316 / 503))'
+'''
+page = ["Detector and selection", """ma5 -R -f -s RUN.ma5                    MadAnalysis 5 1.11.1: published searches (recast card: NAME v1.2 on delphes_card_NAME.tcl); results in OUT/Output/SAF.
+                                        The number of events in its files is no yield: some searches weight every event. A factor before the first
+                                        counter is lost in MadAnalysis' own limit. In Python, from ravel.evidence import counters: counters("OUT/Output/SAF/sig", generated=SUM)
+                                        gives the sums of weights over all that was generated. global_likelihoods = off for a quick limit.
+                                        `set main.random_seed = 1` in RUN.ma5 repeats a run exactly
+                                        Invisible to its simplified detector are neutrinos, 1000022, 1000039 and what the search declares: rename any other in the event file.
+                                        Its cards lose electrons, but no muons, to a photon made of their own energy (detector.md): most cards 1 in 11 of 50 to 100 GeV and 1 in 8 of
+                                        200 to 500 GeV. Those of atlas_susy_2018_06, atlas_susy_2019_08, cms_b2g_17_014, cms_exo_16_022, cms_exo_19_002 and cms_sus_19_006
+                                        keep them, but 1 in 7 of 200 to 500 GeV with more than 30% too little momentum.
+                                        The b-tag formula of some cards runs away above its range: 90% at 1 TeV and more beyond in atlas_exot_2014_06 and atlas_susy_2018_32, 94% at
+                                        2 TeV in cms_exo_16_010, cms_exo_16_012 and cms_sus_16_052, none above 1 TeV in cms_sus_16_048 and cms_exo_19_002, above 1.4 TeV in cms_sus_16_033"""]
+[pythia82]
+set = "full"
+check = "ls $(dirname $(type -P in-env))/../pythia82/lib/libpythia8.so"
+
+[checkmate]
+set = "full"
+needs = ["pythia82", "rivet"]
+made_from = ["installer/recipes/searches.tsv", "installer/recipes/checkmate-btag.py", "installer/recipes/detected/detected.py"]
+files = ["src/checkmate2-*", "src/delphes-28658365abeb.tar.gz"]
+check = '''
+cat > s.cc <<'END'
+#include "Pythia8/Pythia.h"
+#include "Pythia8Plugins/HepMC3.h"
+int main(int, char** a) {
+  Pythia8::Pythia p; p.readFile(a[1]); if (!p.init()) return 1; Pythia8::Pythia8ToHepMC out(a[2], Pythia8::Pythia8ToHepMC::ascii2);
+  for (int i = 0, n = p.mode("Main:numberOfEvents"); i < n; ) if (p.next()) { out.writeNextEvent(p); ++i; }
+}
+END
+# Pairs of selectrons and smuons (L and R) of 400 GeV, each decaying to a lepton and a neutralino of 200 GeV: the benchmark of ATLAS 1908.08215.
+{ printf 'BLOCK MODSEL\n 1 0\nBLOCK MASS\n 1000011 400.\n 2000011 400.\n 1000013 400.\n 2000013 400.\n 1000022 200.\nBLOCK SELMIX\n'; for i in 1 2 3 4 5 6; do echo " $i $i 1."; done
+  printf 'BLOCK NMIX\n'; for i in 1 2 3 4; do echo " $i $i 1."; done; printf 'BLOCK UMIX\n 1 1 1.\n 2 2 1.\nBLOCK VMIX\n 1 1 1.\n 2 2 1.\n'
+  for s in 1000011 2000011 1000013 2000013; do printf 'DECAY %s 1.\n 1. 2 1000022 %s\n' $s $((s % 100)); done; } > s.slha
+v=1000011,2000011,1000013,2000013
+printf "Beams:eCM = 13000\nSUSY:qqbar2sleptonantislepton = on\nSUSY:idVecA = $v\nSUSY:idVecB = $v\nSLHA:file = s.slha\nMain:numberOfEvents = 2000\nNext:numberCount = 0\nRandom:setSeed = on\nRandom:seed = 11\n" > s.cmnd
+in-env rivet bash -c 'g++ -O1 s.cc -I$CONDA_PREFIX/include -L$CONDA_PREFIX/lib -Wl,-rpath,$CONDA_PREFIX/lib -lpythia8 -lHepMC3 -o gen && ./gen s.cmnd s.hepmc' > s.log 2>&1 || { tail s.log; exit 1; }
+CheckMATE -n s -a atlas_1908_08215 -p s -xs "1 FB" -ev $PWD/s.hepmc -rs 4242 -q > c.log 2>&1 || { tail c.log; exit 1; }
+# ATLAS published 318 of 503 events with two opposite-sign signal leptons (CheckMATE's own note: 314). The window covers that, this sample without
+# extra partons and three standard deviations of 2000 events; a CheckMATE that loses muons gives 0.30, one that loses them to their own jets 0.57.
+python3 -c '
+f = float(next(l for l in open("s/analysis/s_atlas_1908_08215_cutflow.dat") if l.startswith("02_2OS_signal_lep")).split()[3])
+assert abs(f - 318 / 503) < 0.04, f
+print("CheckMATE 2: ATLAS 1908.08215, selectrons and smuons of 400 GeV: %.3f of events with two signal leptons, ATLAS %.3f" % (f, 318 / 503))'
+'''
+page = ["Detector and selection", """CheckMATE -q -n NAME -a ANALYSIS -p PROC -xs "1.2 FB" -ev F.hepmc   CheckMATE 2: published searches with its own Delphes 3.5; results in ./NAME.
+                                        Without -q it waits for an answer, and without -oe overwrite too where ./NAME exists.
+                                        Event files must end in .hepmc. Its ATLAS 13 TeV card is repaired so that muons survive isolation and jets.
+                                        Without -a it runs only its searches at 8 TeV: -a atlas13TeV,cms13TeV takes those at 13 TeV.
+                                        Half a minute for 2,600 events on one processor: a scan of seven masses with 9,000 own events each took two minutes on 25, generation included.
+                                        Repaired here, for 13 TeV: jets at the energy of the generated ones, decays behind the tracker, the share that the cut against pile-up takes, and b tags at
+                                        the published rates that detected holds, of the older taggers for ATLAS data of 2015 and 2016. As shipped the jets were 8% too high and the tags
+                                        too rare above 300 GeV; one hid the other. Still far off, cause open: atlas_2004_14060 finds 1.7 to 1.9 times the published top squarks
+                                        (SimpleAnalysis ttbarMET0L2018 0.9 to 1.0), SRC of atlas_1908_03122 1.4 times the bottom squarks (MadAnalysis atlas_susy_2018_31, smearing functions: 1.2),
+                                        cms_1908_04722 1.5 times the top squarks of 600 GeV with a neutralino of 400 GeV (MadAnalysis cms_sus_19_006 1.4, so no program does better).
+                                        With -mb detailed it also gives the limit from all bins of a search that has a likelihood or a covariance.
+                                        Bins in several blocks are joined by -srcomb '[["ANALYSIS","BLOCK1"],["ANALYSIS","BLOCK2"]]'
+                                        Compare each region you use with a published yield first: the routines come from many authors. find-analysis shows how each
+                                        did here against its paper, and names those never held against one (compared without a row there: atlas_2209_13935, sleptons).
+                                        Listed but never filled, so that their limits say nothing: the VBF regions of atlas_1911_12606, SR-BDT-* of
+                                        atlas_2209_13935, SR-Wh-DF-* of atlas_2106_01676, SRC* of atlas_1709_04183, sr2-highmass of atlas_1708_07875.
+                                        To change a search: cp -a $TOOLS/checkmate/checkmate cm, edit cm/tools/analysis/src/analyses/*/NAME.cc, then in
+                                        cm/tools/analysis: in-env checkmate make && cp .libs/libanalyses.so lib/ (without in-env it finds no compiler).
+                                        It runs with: in-env checkmate cm/bin/CheckMATE ... -od $PWD"""]
+[restframes]
+set = "full"
+needs = ["detector"]
+files = ["src/RestFrames-1.0.2.tar.gz"]
+check = '''
+in-env restframes python -c '
+import ROOT; ROOT.gSystem.Load("libRestFrames"); ROOT.gInterpreter.Declare("#include <RestFrames/RestFrames.hh>"); R = ROOT.RestFrames
+LAB = R.LabRecoFrame("LAB", "LAB"); W = R.DecayRecoFrame("W", "W"); l = R.VisibleRecoFrame("l", "l"); n = R.InvisibleRecoFrame("n", "n")
+LAB.SetChildFrame(W); W.AddChildFrame(l); W.AddChildFrame(n); assert LAB.InitializeTree()
+I = R.InvisibleGroup("I", "I"); I.AddFrame(n); J = R.SetRapidityInvJigsaw("J", "J"); I.AddJigsaw(J); J.AddVisibleFrames(LAB.GetListVisibleFrames())
+assert LAB.InitializeAnalysis(); LAB.ClearEvent(); a = ROOT.TLorentzVector(); a.SetPtEtaPhiM(45, .7, .3, 0); b = ROOT.TVector3(); b.SetPtEtaPhi(38, 0, 2.9)
+I.SetLabFrameThreeVector(b); l.SetLabFrameFourVector(a); assert LAB.AnalyzeEvent(); m = W.GetMass()  # equal rapidities: the mass is the transverse mass
+assert abs(m - (2*45*38*(1 - ROOT.TMath.Cos(2.6)))**.5) < .001, m
+print("RestFrames 1.0.2: W to lepton and neutrino, jigsaw mass %.2f GeV = transverse mass" % m)' | grep 'transverse mass'
+'''
+page = ["Detector and selection", """in-env restframes python                RestFrames (recursive jigsaw): ROOT.gSystem.Load('libRestFrames'), then #include <RestFrames/RestFrames.hh>"""]
+[hackanalysis]
+set = "full"
+needs = ["rivet", "checkmate"]
+made_from = ["installer/recipes/searches.tsv"]
+files = ["src/HackAnalysis_v2.4.tar.gz", "src/yoda-2.1.5.tar.gz", "data/hackanalysis/*"]
+check = '''
+# ATLAS-SUSY-2019-08, its benchmark of the HackAnalysis manual (arXiv:2406.10042, table 1): wino-like chi_2^0 chi_1^+- of 300 GeV, bino of 75 GeV,
+# decays to h (to b bbar) and W (to e or mu). 2000 events of Pythia alone.
+{ printf 'BLOCK MODSEL\n 1 0\nBLOCK MINPAR\n 3 10.\nBLOCK HMIX\n 1 3000.\n 2 10.\nBLOCK MASS\n 25 125.\n 1000022 75.\n 1000023 300.\n 1000024 300.\n 1000025 3000.\n 1000035 3000.\n 1000037 3000.\nBLOCK NMIX\n'; for i in 1 2 3 4; do for j in 1 2 3 4; do echo " $i $j $((i == j))"; done; done
+  for b in UMIX VMIX; do echo "BLOCK $b"; for i in 1 2; do for j in 1 2; do echo " $i $j $((i == j))"; done; done; done
+  printf 'DECAY 1000023 1.\n 1. 2 1000022 25\nDECAY 1000024 1.\n 1. 2 1000022 24\n'; } > s.slha
+printf 'Beams:eCM = 13000\nSUSY:qqbar2chi+-chi0 = on\nSUSY:idVecA = 1000024\nSUSY:idVecB = 1000023\nSLHA:file = s.slha\n25:onMode = off\n25:onIfAny = 5\n24:onMode = off\n24:onIfAny = 11 13\nNext:numberCount = 0\nRandom:setSeed = on\nRandom:seed = 11\n' > s.cfg
+printf 'analyses:\n - ATLAS_SUSY_2019_08\nsettings:\n  nevents: 2000\n  cores: 1\n  Include Pileup: false\n  Efficiency Filename: s.eff\n  Cutflow Filename: s_cf.eff\n  Histogram Filename: s.yoda\n  Config file: s.cfg\n' > s.yaml
+in-env rivet $(dirname $(type -P in-env))/../hackanalysis/analysePYTHIA.exe s.yaml > h.log 2>&1 || { tail h.log; exit 1; }
+# ATLAS published 0.70 of all events left after one signal lepton (the manual: 0.70; matched events here: 0.692). The window is the one of the other
+# frameworks; with W decays to tau as well it is 0.50. The program says Finished also when Pythia stops, so the 2000 events are required.
+python3 -c '
+c = open("s_cf.eff").read().split("LMdisc")[1]
+n = [int(l.split(":")[1].split(",")[0]) for l in c.splitlines() if " : " in l][:3]
+assert n[0] == 2000 and abs(n[2] / n[0] - 0.70) < 0.04, n
+print("HackAnalysis 2.4: ATLAS-SUSY-2019-08, winos of 300 GeV: %.3f of events with one signal lepton, ATLAS 0.70" % (n[2] / n[0]))'
+'''
+page = ["Detector and selection", """in-env rivet $TOOLS/hackanalysis/analysePYTHIA.exe RUN.yaml   HackAnalysis 2.4: long-lived particles, soft leptons, monojets;
+                                        examples in $TOOLS/hackanalysis/InputFiles. It prints Finished even when Pythia stops: check the event count"""]
+["llp-recasting"]
+set = "full"
+needs = ["detector", "main", "rivet"]
+made_from = ["installer/recipes/searches.tsv"]
+files = ["src/llp-recastingCodes-*"]
+bin = "llp-cms-exo-12-026 llp-cms-exo-18-001 llp-atlas-susy-2016-32-hscp llp-atlas-susy-2016-32-rhadron llp-atlas-exot-2019-23 llp-delphes llp-atlas-susy-2016-08 llp-atlas-susy-2018-13 llp-atlas-susy-2018-14 llp-atlas-susy-2018-19 llp-atlas-susy-2018-42"
+check = '''
+v=$(dirname $(type -P in-env))/../llp-recasting; s=$v/HSCPs/CMS-EXO-12-026/validation
+llp-cms-exo-12-026 -c $s/pythia8.cfg -f $s/stauLLP_494.slha -n 1000 -o s.lhe > s.log 2>&1 || { tail s.log; exit 1; }
+# CMS-EXO-12-026, staus of 494 GeV made in pairs at 8 TeV: CMS published efficiency times acceptance 0.62 (the code's own validation notebook).
+python3 -c '
+e, d = [float(x) for x in next(l for l in open("s.lhe") if "M>  0 Total Efficiency" in l).split()[4:7:2]]
+assert (e - 0.62) ** 2 < 9 * (d * d + 0.005 ** 2), (e, d)
+print("LLP recasting codes: CMS 8 TeV HSCP search, staus of 494 GeV: efficiency %.3f +- %.3f, CMS 0.62" % (e, d))'
+# ATLAS-SUSY-2018-13, pairs of gluinos of 2000 GeV, each to two quarks and a neutralino of 1250 GeV that decays to three quarks after 10 ns: ATLAS
+# published acceptance times efficiency 0.092 (HEPData, high-pT region).
+{ printf 'BLOCK MODSEL\n 1 0\nBLOCK MINPAR\n 3 10.\nBLOCK HMIX\n 1 3000.\n 2 10.\nBLOCK MASS\n 1000021 2000.\n 1000022 1250.\n'; for i in 1 2 3 4 5 6; do printf ' %s 10000.\n' 100000$i 200000$i; done
+  printf 'BLOCK NMIX\n 1 1 1.\n 2 2 1.\n 3 3 1.\n 4 4 1.\n'; for m in UMIX VMIX SBOTMIX STOPMIX STAUMIX; do printf "BLOCK $m\n 1 1 1.\n 2 2 1.\n"; done
+  printf 'DECAY 1000021 1.\n 1. 3 1000022 1 -1\nDECAY 1000022 6.582e-17\n .5 3 2 1 3\n .5 3 -2 -1 -3\n'; } > z.slha
+{ echo '<slha>'; cat z.slha; echo '</slha>'; } > z_banner.txt
+printf 'Beams:eCM = 13000\nSUSY:gg2gluinogluino = on\nSUSY:qqbar2gluinogluino = on\nSLHA:file = z.slha\n1000022:mayDecay = on\nNext:numberCount = 0\n' > z.cmnd
+printf '#include "Pythia8/Pythia.h"\n#include "Pythia8Plugins/HepMC3.h"\nint main() { Pythia8::Pythia p; p.readFile("z.cmnd"); if (!p.init()) return 1; Pythia8::Pythia8ToHepMC out("z.hepmc");\n for (int i = 0; i < 1000; ) if (p.next()) { out.writeNextEvent(p); ++i; } }\n' > z.cc
+in-env detector bash -c 'g++ -O1 z.cc -I$CONDA_PREFIX/include -L$CONDA_PREFIX/lib -Wl,-rpath,$CONDA_PREFIX/lib -lpythia8 -lHepMC3 -o z && ./z' > z.log 2>&1 || { tail z.log; exit 1; }
+llp-delphes $v/DisplacedVertices/ATLAS-SUSY-2018-13_ALessa/validation/Cards/strong/delphes_card_strong.dat z.root z.hepmc > d.log 2>&1 || { tail d.log; exit 1; }
+llp-atlas-susy-2018-13 -f z.root -o z.pcl -m strong -v debug > c.log 2>&1 || { tail c.log; exit 1; }
+for c in 2016-08 2018-14 2018-19 2018-42; do llp-atlas-susy-$c -h > h.log 2>&1 || { tail h.log; exit 1; }; done; llp-atlas-exot-2019-23 -h > h.log 2>&1 || { tail h.log; exit 1; }
+python3 -c '
+e, d = [float(next(l for l in open("c.log") if l.startswith(w + " [")).split("[")[1].split(",")[0]) for w in ("AccEff", "AccEffErr")]
+assert (e - 0.092) ** 2 < 9 * (d * d + 0.006 ** 2), (e, d)
+print("LLP recasting codes: ATLAS displaced vertices with jets, gluinos of 2000 GeV: acceptance times efficiency %.3f +- %.3f, ATLAS 0.092" % (e, d))'
+'''
+page = ["Detector and selection", """llp-cms-exo-12-026 -f IN.slha -c PYTHIA.cfg   public recasts of searches for long-lived particles, one command for each search. From an SLHA file also
+                                        llp-atlas-susy-2016-32-hscp and -rhadron; give -c, the default card name is relative. From a Pythia card alone: llp-cms-exo-18-001
+                                        CARD.cmnd (emerging jets; up to 25 mm of decay length 0.6 to 2.7 times CMS's acceptance, from 60 mm on up to 7 times too low).
+                                        From a HepMC file: llp-atlas-exot-2019-23 (displaced jets). From the output of llp-delphes CARD OUT.root IN.hepmc:
+                                        llp-atlas-susy-2018-13 and -2016-08 (displaced vertices), -2018-14 (displaced leptons), -2018-42 (heavy charged particles;
+                                        of staus that leave the detector undecayed it accepts 1.3 to 1.9 times what ATLAS published),
+                                        -2018-19 (disappearing track). Option -h, the README and validation/Cards in $TOOLS/llp-recasting/SEARCH/. The LLPFilter of the card
+                                        names your particle. Masses and width are read from a file x_banner.txt beside OUT.root, as MadGraph writes it (<slha> ... </slha>).
+                                        -2016-08, -2018-13 and -2018-42 print the sum of the weights of the events as the cross-section and count with it: if every event carries
+                                        the whole cross-section, divide by the number of events"""]
+# --- lot theory (IN8): spectrum, dark matter, Higgs and EFT fits, flavour ---
+[spectrum]
+set = "default"
+needs = ["main"]
+bin = "SPheno FeynHiggs softpoint.x"
+made_from = ["installer/recipes/theory/*"]
+check = "theory-check spectrum"
+page = ["Theory", """SPheno IN.in OUT.spc; softpoint.x; FeynHiggs   spectra and decays: SPheno 4.0.8, SOFTSUSY 4.1.22, FeynHiggs 2.19.0.
+                                        The light Higgs mass differs by up to 2 GeV between them; values printed before about 2010 are higher"""]
+[micromegas]
+set = "full"
+needs = ["spectrum"]
+files = ["src/micromegas_7.1.1.tgz"]
+made_from = ["installer/recipes/theory/*"]
+check = "theory-check micromegas"
+page = ["Theory", """cp -r $TOOLS/micromegas/micromegas .   micrOMEGAs 7.1.1: relic density and direct detection. Build a model in your copy: cd micromegas/MODEL;
+                                        in-env build make main=FILE.c; in-env build ./FILE INPUT. MSSM: mssm.c with SPheno's file (FeynHiggs's output
+                                        rewrites the neutralino masses). SingletDM: singlet.c with mass and coupling. IDM, NMSSM and the others: main.c
+                                        with a file such as data.par. ./newProject NAME takes your own CalcHEP model.
+                                        "Can not compile" and status 10: a process could not be made, so there is no number"""]
+[maddm]
+set = "default"
+needs = ["madgraph-2.9", "models"]  # the check runs a model of the library
+files = ["src/maddm_V3.2.13.tar.gz", "data/PPPC4DMID_V1.16.tar.gz"]
+made_from = ["installer/recipes/theory/*"]
+check = "theory-check maddm"
+page = ["Theory", """maddm FILE.mdm                          MadDM 3.2.13 (on MadGraph 2.9.27): relic density, direct and indirect detection of a dark-matter model.
+                                        Only <sigma v> is proven (SPS1a); cross-check relic densities with micrOMEGAs"""]
+["higgs-eft"]
+set = "default"
+needs = ["main"]
+files = ["data/hbdataset-1.8.tar.gz", "data/hsdataset-1.2.tar.gz", "data/smefit_database-752a69905b2d.tar.gz"]
+made_from = ["installer/recipes/theory/*"]
+check = "theory-check higgs-eft"
+page = ["Statistics and fits", """in-env higgs-eft python                 HiggsTools 1.4 (HiggsBounds, HiggsSignals) and SMEFiT 4.0; data in $HB_DATA, $HS_DATA, $SMEFIT_DATABASE.
+                                        HiggsBounds: give decays as HP.Decay.WW; the string form ("W+", "W-") matches no search, without a word"""]
+[flavour]
+set = "default"
+needs = ["main"]
+made_from = ["installer/recipes/theory/*"]
+check = "theory-check flavour"
+page = ["Statistics and fits", """python3: import flavio, smelli          flavio 2.8.0 and smelli 2.4.3. smelli.GlobalLikelihood() loads every likelihood for minutes: name yours with include_likelihoods=[...]"""]
+# learning: the machine-learning environment (IN7), the GPU build, the check of the main Python's packages (IN10)
+[ml]
+set = "default"
+needs = ["pythia"]
+made_from = ["installer/recipes/ml-proof/*.*", "installer/recipes/ml-proof/first/*/model.json"]
+check = "bash \"$(dirname \"$(command -v in-env)\")/../ml/proof/check.sh\" cpu"
+page = ["Machine learning", """in-env ml python $TOOLS/ml/proof/NAME.py -h   a tagger in four programs; start from them, do not write your own training. table: one table of jets with labels, quantities
+                                        and parts from Delphes, HepMC or public files. fit: trees and published networks with the recipes of their papers, saved and scored again.
+                                        Where jets are few, networks go on from installed first weights (first.py makes them again). curve: what more events would bring. judge: every model against the best simple cuts, for each signal, up to the gain of the limit
+in-env ml python                        PyTorch (CPU), PyG, scikit-learn, xgboost, lightgbm, ONNX, uproot, awkward, h5py, fastjet, EnergyFlow"""]
+["ml-gpu"]
+set = "default"
+only_if = "$SRC/recipes/find-gpu"
+otherwise = "PyTorch for GPU (no GPU found here: networks train on the CPU, trees and small networks only)"
+needs = ["pythia"]
+made_from = ["installer/recipes/ml.sh", "installer/recipes/ml-proof/*.*", "installer/recipes/ml-proof/first/*/model.json"]
+check = "bash \"$(dirname \"$(command -v in-env)\")/../ml-gpu/proof/check.sh\""
+page = ["Machine learning", """in-env ml-gpu python                    the same with PyTorch for CUDA 13: networks on a GPU (fit.py, curve.py), in a run on a profile that asks for one.
+                                        Your session may have no card: take cuda where torch.cuda.is_available(), else cpu, and record which was used"""]
+[workbench]
+set = "core"
+needs = ["main"]
+check = "python3 \"$(dirname \"$(command -v in-env)\")/../workbench/proof/workbench.py\""
+page = ["Data", """python3                                 the main Python: also snakemake, hepdata-cli, cernopendata-client, pyarrow, openpyxl, uncertainties, pylhe, pyhepmc, particle.
+                                        A recorded run has no network: fetch data in your session. root:// needs uproot.open(url, handler=uproot.source.xrootd.XRootDSource)"""]
+# ---- lot models: IN2 (model library), IN3 (PDF sets), IN11 (cards)
+[models]
+set = "core"
+needs = ["madgraph-3.7", "madgraph-2.9"]
+files = ["models/*"]
+made_from = ["installer/recipes/models/*"]
+check = "in-env models bash -c 'python3 \"$CONDA_PREFIX/svj-proof.py\" --check'"
+page = ["Generate", """grep -i WORDS $TOOLS/models/INDEX.tsv   the public UFO models (565), one line each: which MadGraph loads it, paper, a process that made 100 events.
+                                        Then import model $TOOLS/models/models/ID. fill-svj TEMPLATE NEWFOLDER name=value fills the two dark-shower templates"""]
+[pdf]
+set = "default"
+needs = ["main"]
+files = ["pdf/*"]
+made_from = ["installer/recipes/pdf-check.py"]
+check = "in-env pdf bash -c 'python3 \"$LHAPDF_DATA_PATH/pdf-check.py\"'"
+page = ["Generate", """ls $TOOLS/pdf                           PDF sets for LHAPDF, found by every tool (LHAPDF_DATA_PATH); MadGraph: set pdlabel lhapdf, set lhaid N.
+                                        Four sets miss the momentum sum rule by 1.3 to 2.2 percent (listed in $TOOLS/pdf/pdf-check.py)"""]
+# Needs the tables [pythia] (lot generator) and [detector] (lot recasting): `install default` stops on this branch alone until the three lots are joined.
+[cards]
+set = "default"
+needs = ["main", "pythia", "detector"]
+files = ["src/dark_showers_tool-*.tar.gz", "src/SVJProduction-*.tar.gz"]
+made_from = ["installer/recipes/cards/*", "installer/recipes/detected/detected.py"]
+check = "in-env cards bash -c 'in-env pythia python \"$CONDA_PREFIX/cards-check.py\"'"
+page = ["Generate", """cat $TOOLS/cards/INDEX.tsv              tested cards: Delphes ATLAS and CMS cards with jets of radius 0.4 and hard electrons from the calorimeter (the standard cards: 0.6 and 0.5, the track) and the same with
+                                        rows for the dark mesons, a dark-shower Pythia card, dark-showers-tool for new Pythia cards (they need two more settings: the guide darkshowers), MadGraph cards of the two dark-shower templates"""]
+
+[griddata]
+set = "default"
+made_from = ["installer/recipes/griddata.py"]
+bin = "griddata rucio ami voms-proxy-info voms-proxy-init xrdcp xrdfs"
+check = "{ griddata 2>&1 || true; } | grep -q 'griddata ami' && rucio --version && ami --version && xrdcp --version 2>&1 && voms-proxy-info -version | head -1 && in-env griddata python -c \"import ctypes, rucio.client, pyAMI.client, XRootD.client, uproot, fsspec_xrootd; ctypes.CDLL('libXrdSecgsi-6.so'); from importlib.metadata import version as v; print('clients start, GSI library loads: rucio-clients', v('rucio-clients'), 'xrootd', v('xrootd'))\""
+page = ["Data", """griddata files SCOPE:NAME               a grid dataset's or container's files: address (through the site's cache), bytes, events. griddata ami COMMAND for AMI
+rucio, xrdcp, xrdfs, voms-proxy-info    the grid clients; `in-env griddata python` has rucio.client, pyAMI, XRootD and uproot (guide griddata.md)
+    The grid needs a network and a person's proxy: use it in your session. A recorded run has neither."""]
+
+# --- programs for models and parameters: spectra beyond the MSSM, scans over any program, diagrams with an estimate ---
+# SPS1a' (hep-ph/0511344: gluino 607.1, neutralino 97.7, chargino 183.7 GeV) with an input that SPheno reads too, then a model without
+# superpartners, whose CP-odd and charged Higgs masses follow at lowest order from its input: m^2 = M12^2/(sin b cos b) - l5 v^2, or - (l4+l5) v^2/2.
+[flexiblesusy]
+set = "default"
+needs = ["build", "loops"]
+files = ["src/FlexibleSUSY-2.9.0.tar.gz", "src/flexiblesusy/*", "src/tsil-*"]
+bin = "flexiblesusy"
+made_from = ["installer/recipes/flexiblesusy/*"]
+check = """cat > sps1ap.in <<'END'
+Block MODSEL
+ 1    1
+Block SMINPUTS
+ 2   1.166370E-05
+ 3   1.190000E-01
+ 4   9.118760E+01
+ 5   4.200000E+00
+ 6   1.727000E+02
+ 7   1.776820E+00
+Block MINPAR
+ 1   70
+ 2   250
+ 3   10.35
+ 4   1
+ 5  -300
+END
+flexiblesusy THDMII > thdm.in
+flexiblesusy CMSSM sps1ap.in sps1ap.spc 2> warnings; flexiblesusy THDMII thdm.in thdm.spc 2>> warnings
+python3 - <<'END'
+import math, re, sys
+def block(name, file):
+    text = re.search(rf"^Block {name}\\b.*\\n((?![BD]).*\\n)*", open(file).read(), re.M | re.I)[0]
+    return {int(x[0]): float(x[1]) for x in map(str.split, text.splitlines()[1:]) if len(x) > 1 and x[0].isdigit()}
+susy, higgs, p = block("MASS", "sps1ap.spc"), block("MASS", "thdm.spc"), block("MINPAR", "thdm.in")
+decays = len(re.findall("^DECAY", open("sps1ap.spc").read(), re.M))
+found = [abs(susy[i]) for i in (1000021, 1000022, 1000024)]
+b, v = math.atan(p[10]), 246.22
+tree = [math.sqrt(p[8] / math.sin(b) / math.cos(b) - l * v * v) for l in (p[5], (p[4] + p[5]) / 2)]
+loop = [abs(higgs[i]) for i in (36, 37)]
+print("FlexibleSUSY 2.9.0: gluino, neutralino, chargino of SPS1a'", *(f"{x:.1f}" for x in found), "(published 607.1 97.7 183.7); A, H+ of a 2HDM",
+      *(f"{x:.0f}" for x in loop), "(lowest order", *(f"{x:.0f})" if x is tree[-1] else f"{x:.0f}" for x in tree))
+sys.exit(not (decays and all(abs(x / y - 1) < 0.01 for x, y in zip(found, (607.1, 97.7, 183.7))) and all(abs(x / y - 1) < 0.05 for x, y in zip(loop, tree))))
+END"""
+page = ["Theory", """flexiblesusy MODEL IN.in OUT.spc        FlexibleSUSY 2.9.0: masses, mixings and Higgs decays in nine models, among them the NMSSM and two Higgs doublets. Alone it lists them;
+                                        flexiblesusy MODEL prints an example input. Status 1: the point has no spectrum. Gluino, charginos and neutralinos get no decays, and
+                                        squarks and sleptons are numbered by mass (1000006 need not be a stop: read USQMIX): put both right before another program reads the file.
+                                        SplitMSSM: the top mass in its file (block MASS, 6) comes out above the one you gave, and the Higgs mass 1 to 8 GeV too high with it.
+                                        Lower the top mass in SMINPUTS until MASS 6 is the measured one: it then agrees with FeynHiggs within 0.5 GeV"""]
+# Two inputs of SPheno on a grid; the samplers were compared with a known Gaussian when the part was made.
+[easyscan]
+set = "default"
+needs = ["main", "spectrum"]
+files = ["src/EasyScan_HEP-*", "src/dynesty-*"]
+made_from = ["installer/recipes/easyscan/*"]
+check = "python3 $TOOLS/easyscan/check.py scan"
+page = ["Statistics and fits", """easyscan --run X.ini --overwrite replace > run.txt   EasyScan_HEP 2.0: runs any program over its parameters by grid, random points, MCMC, EMCEE or
+                                        nested sampling (DYNESTY). Start from $TOOLS/easyscan/spheno.ini; the table is ScanResult.txt in the result folder.
+                                        A point where the program fails is missing there without a word: count the rows. Weights: column dwell for MCMC.
+                                        "Parallel threads: 16" with "Parallel folder: DIR" runs 16 points at once (grid, random, MCMC; the other two take one at a time);
+                                        Command path and files lie below DIR"""]
+# With a Mathematica kernel the check also runs the exact script and compares the width with the textbook.
+[diagrammatica]
+set = "default"
+needs = ["main", "diagrams"]
+files = ["src/heptapod-3.20.0.tar.gz"]
+made_from = ["installer/recipes/diagrammatica/**/*"]
+check = "python3 $TOOLS/diagrammatica/check.py"
+page = ["Theory", """diagrammatica "Z > e+ e-"               Diagrammatica (HEPTAPOD 3.20): diagrams, an estimate of each, and the FeynCalc script of the exact lowest-order result (diagrams/exact.wl),
+                                        which runs only with a Mathematica kernel. Two incoming particles need --sqrt-s GEV. A new model: --model UFO_FOLDER, then fill in
+                                        masses and couplings in the diagram files and give them with --spec. An estimate is good to a factor of two for a decay into two and for
+                                        two fermions into two, else to ten, and is never a result"""]

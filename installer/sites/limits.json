@@ -1,0 +1,4 @@
+{"quick":  {"hours": 3,  "model_calls": 40, "role_seconds": 2700, "step_seconds": 1800,  "cpus": 8,  "parallel": 2},
+ "normal": {"hours": 11.83, "model_calls": 120, "role_seconds": 5400, "step_seconds": 7200,  "cpus": 16, "parallel": 2},
+ "open":   {"hours": 16, "model_calls": 160, "role_seconds": 7200, "step_seconds": 10800, "cpus": 16, "parallel": 2},
+ "large":  {"hours": 24, "model_calls": 240, "role_seconds": 7200, "step_seconds": 21600, "cpus": 32, "parallel": 2}}
