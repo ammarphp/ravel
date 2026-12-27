@@ -482,6 +482,8 @@ def main(config):
     os.nice(5)  # a session tries things out on the processors that the recorded runs need as well: those go first
     c, (own, data) = json.loads(Path(config).read_text()), noted(config)
     c["mounts"] = [*c.get("mounts", []), *data]
+    # RAVEL's own look-up runs in this process, beside the session. The installation's programs, such as the reader of PDFs, are on the session's path only.
+    os.environ["PATH"] = ":".join(p for p in (os.environ.get("PATH"), c.get("env", {}).get("PATH")) if p)
     turn = json.load(sys.stdin)
     spool = Path.cwd()
     archive = Archive(spool.parents[1])

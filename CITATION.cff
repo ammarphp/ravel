@@ -6,7 +6,7 @@ type: software
 authors:
   - given-names: Ammar
     family-names: Aziz
-version: 1.4.0
+version: 1.4.1
 date-released: 2026-12-27
 license: Apache-2.0
 keywords:

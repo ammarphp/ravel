@@ -152,6 +152,9 @@ class Hub:
         return {}
 
 
+EMPTY = "4b825dc642cb6eb9a060e54bf8d69288fbee4904"  # Git's own name for an empty folder
+
+
 class Repository:
     """The names of the files of a public repository as it stood at a date, and single files of it. No sign-in, and no file is fetched before it is asked for."""
 
@@ -167,7 +170,10 @@ class Repository:
     def git(self, *args, inside=True, raw=False):
         # The person's own settings and sign-ins stay out of it.
         env = {**os.environ, "GIT_TERMINAL_PROMPT": "0", "GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": os.devnull}
-        done = subprocess.run(["git", *(("-C", str(self.folder)) if inside else ()), *args], capture_output=True, timeout=120, env=env)
+        try:
+            done = subprocess.run(["git", *(("-C", str(self.folder)) if inside else ()), *args], capture_output=True, timeout=120, env=env)
+        except subprocess.TimeoutExpired:
+            raise OSError(f"{self.at}: no answer in two minutes") from None
         if done.returncode:
             raise OSError(f"{self.at}: {done.stderr.decode(errors='replace').strip()[-200:]}")
         return done.stdout if raw else done.stdout.decode(errors="replace")
@@ -176,8 +182,9 @@ class Repository:
         return self.git("show", f"{self.state}:{file}", raw=True)
 
     def texts(self, files):
-        """The content of many files, fetched together."""
+        """The content of many files. A checkout of single files asks for them one by one. A count of their lines, against an empty folder, asks for all at once, with an old Git too."""
         for n in range(0, len(files), 400):
+            self.git("diff-tree", "-r", "--numstat", EMPTY, self.state, "--", *files[n:n+400])
             self.git("checkout", "-q", self.state, "--", *files[n:n+400])
         found = {f: self.folder/f for f in files}
         return {f: at.read_text(errors="replace") for f, at in found.items() if at.is_file() and not at.is_symlink() and at.stat().st_size <= FILE}

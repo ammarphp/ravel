@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ravel-hep"
-version = "1.4.0"
+version = "1.4.1"
 requires-python = ">=3.11"
 description = "Studies in high-energy physics from a question in plain words to checked results, figures and a short paper"
 readme = "README.md"

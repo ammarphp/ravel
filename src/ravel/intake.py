@@ -278,7 +278,8 @@ def frame(t, archive):
         held["review"], d = record, record["decision"]
         if d["action"] != "proceed":
             held.update(now=now, returned=dict(reviewer=d["inference"]["claim"], because=d["inference"]["because"],
-                                               questions=d["questions"], settled_by=d["discriminator"], **bridge.given(wording=d.get("wording"))))
+                                               questions=d["questions"], settled_by=d["discriminator"],
+                                               **bridge.given(premises=d["inference"].get("premises"), alternative=d.get("alternative"), wording=d.get("wording"))))
             t["route"] = "intake"
             return t
     held.update(now=now, author=result[1], returned=None)
